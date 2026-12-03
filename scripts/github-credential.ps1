@@ -2,7 +2,7 @@ param(
   [Parameter(Mandatory=$true)]
   [ValidateSet('save','read','delete')]
   [string]$Action,
-  [ValidateSet('ReadOnly','Dispatch')]
+  [ValidateSet('ReadOnly','Dispatch','Schedule')]
   [string]$Scope = 'ReadOnly'
 )
 $ErrorActionPreference = 'Stop'
@@ -18,7 +18,7 @@ using System.Security;
 public static class QAPortalCredential {
     private const int Generic = 1;
     private const int LocalMachine = 2;
-    private static string Target(string scope) { return scope == "Dispatch" ? "QA-Portal/GitHub-Actions-Dispatch" : "QA-Portal/GitHub-Actions-ReadOnly"; }
+    private static string Target(string scope) { return scope == "Dispatch" ? "QA-Portal/GitHub-Actions-Dispatch" : scope == "Schedule" ? "QA-Portal/GitHub-Actions-Schedule" : "QA-Portal/GitHub-Actions-ReadOnly"; }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct Credential {

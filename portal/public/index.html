@@ -464,6 +464,39 @@ async function refreshCI(options={}){
           if(!response.ok)throw Error(data.error||'Unavailable');
           const ex=data.execution;
           result.textContent='Playwright: '+ex.state.toUpperCase()+' — '+ex.summary+(ex.cause?' Failed step: '+ex.cause:'');
+          if(ex.state==='passed'||ex.state==='failed'){
+            const response=await fetch('/api/ci/runs/'+encodeURIComponent(run.id)+'/test-results',{cache:'no-store'});
+            const testData=await response.json();
+            if(!response.ok)throw Error(testData.error||'Test results unavailable');
+            if(!testData.available){
+              panel.append(element('p',testData.reason||'Individual test case results unavailable.'));
+              return;
+            }
+            const summary=testData.summary;
+            const metrics=document.createElement('div');metrics.className='detail-metrics';
+            for(const [label,value] of [['Total',summary.total],['Passed',summary.passed],['Failed',summary.failed]]){
+              const cell=document.createElement('div');cell.append(element('strong',String(value)),element('span',label));metrics.append(cell);
+            }
+            panel.append(metrics);
+            if(summary.skipped||summary.flaky||summary.unknown)panel.append(element('p','Skipped: '+summary.skipped+' · Flaky: '+summary.flaky+' · Unknown: '+summary.unknown));
+            const table=document.createElement('table');table.className='result-table';
+            const head=document.createElement('thead'),header=document.createElement('tr');
+            for(const label of ['Test Case','Result','Duration'])header.append(element('th',label));
+            head.append(header);table.append(head);
+            const body=document.createElement('tbody');
+            for(const item of testData.tests){
+              const tr=document.createElement('tr');
+              tr.append(element('td',item.title),element('td',item.status.toUpperCase()),
+                element('td',(item.durationMs/1000).toFixed(2)+' s'));
+              body.append(tr);
+              if(item.error){
+                const errorRow=document.createElement('tr'),cell=document.createElement('td');
+                cell.colSpan=3;cell.className='muted';cell.textContent='Failure: '+item.error;
+                errorRow.append(cell);body.append(errorRow);
+              }
+            }
+            table.append(body);panel.append(table);
+          }
         }catch(error){result.textContent='Unable to load test status: '+error.message;fetched=false;}
       }
       function setExpanded(expanded){

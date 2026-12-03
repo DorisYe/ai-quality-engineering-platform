@@ -74,7 +74,7 @@ async function detail(id, fetchFn) {
 }
 
 async function testResults(id, fetchFn=fetch){
-  if(!/^[1-9]\\d{0,17}$/.test(String(id))){
+  if(!/^[1-9]\d{0,17}$/.test(String(id))){
     const err=new Error('Invalid CI run ID');err.code='BAD_ID';throw err;
   }
   const data=await github('/actions/runs/'+id+'/artifacts?per_page=100',fetchFn);

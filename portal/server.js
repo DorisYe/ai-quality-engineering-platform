@@ -5,6 +5,7 @@ const runner = require('./test-runner');
 const bugReview = require('./bug-review');
 const ciRuns = require('./ci-runs');
 const ciDispatch = require('./ci-dispatch');
+const ciSchedule = require('./ci-schedule');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
@@ -19,6 +20,20 @@ app.get('/api/test-cases', (_req, res) => res.json(cases));
 app.get('/api/test-cases/:id', (req, res) => {
   const item = cases.find(testCase => testCase.id === req.params.id);
   return item ? res.json(item) : res.status(404).json({ error: 'Test case not found' });
+});
+app.get('/api/ci/schedule',async (_req,res)=>{
+  try{return res.json(await ciSchedule.getSchedule());}
+  catch(error){return res.status(error.code==='NO_SCHEDULE_TOKEN'?503:502).json({error:error.message});}
+});
+app.put('/api/ci/schedule',async (req,res)=>{
+  if(req.get('origin')!=='http://127.0.0.1:'+(process.env.QA_PORT||3200))
+    return res.status(403).json({error:'A local Portal origin is required.'});
+  if(!req.is('application/json'))return res.status(415).json({error:'JSON request required.'});
+  try{return res.json(await ciSchedule.saveSchedule(req.body));}
+  catch(error){
+    const status=error.code==='NO_SCHEDULE_TOKEN'?503:error.code==='SCHEDULE_API_ERROR'?502:400;
+    return res.status(status).json({error:error.message});
+  }
 });
 app.post('/api/ci/dispatch', async (req,res) => {
   // Only a fixed, approved core workflow on main may be invoked from QA Portal.

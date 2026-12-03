@@ -43,12 +43,31 @@ If tracking the branch already, use `git switch feature/m6-1-ci-test-results` an
 - [ ] CI section lists correct GitHub run number, branch, trigger and status; rate-limit/API errors are safe and understandable.
 - [ ] Select an actual green CI run: Playwright PASSED appears.
 - [ ] Select an earlier static-check negative failure: Playwright NOT RUN appears, with failed prerequisite named.
-- [ ] GitHub Run / Artifacts link opens correct private run (may require browser GitHub login).
+- [ ] GitHub Run / Artifacts link opens the corresponding GitHub run page.
 - [ ] Existing local Run History, HTML report, Bug Draft and Human Review still work.
 
-## Stage B — per-Test Case results (NEXT, NOT YET IMPLEMENTED)
+## Stage B — per-Test Case results (IMPLEMENTED, ACCEPTANCE PENDING)
 
-The GitHub Actions REST run/job API does **not** return the individual Playwright case outcomes. Current M5 workflow uploads only HTML report/evidence, so **stage A must not invent TC-001–TC-005 Pass/Fail counts** from the workflow status. Stage B will output a structured Playwright JSON report and expose authenticated, server-side artifact parsing for per-test status and failure details. Review privacy/retention; existing artifacts have 7-day retention. Keep simple *Tests Not Run* when the pipeline aborts before Playwright.
+GitHub Actions REST workflow/job metadata does **not** provide individual Playwright test case results. The M6.1 workflow now sets `QA_RUN_JSON=ci-results/playwright.json` for Playwright's existing conditional JSON Reporter, and the step `Prepare Playwright CI test case results` runs `scripts/ci-test-summary.js` to create `ci-results/summary.json`. GitHub Actions uploads that small file as artifact `ci-test-case-results`, with 7-day retention, on successful or failed Playwright runs when a report exists.
+
+The QA Portal API `GET /api/ci/runs/:id/test-results` fetches that artifact on demand, enforces strict ZIP/JSON size bounds, and returns only **TC IDs, test titles, pass/fail/flaky/skipped statuses, durations and short failure descriptions**. The Portal shows Total/Passed/Failed and a per-case table. The original HTML report, trace, video and screenshots remain accessible through the GitHub run page.
+
+**Important:** Runs created **before** this change have no `ci-test-case-results` artifact. Display `Structured test results are unavailable or have expired`; do **not** infer five passes from a green CI run. If Static / Unit gates fail before Playwright runs, display `Tests Not Run` without zeroing case counts. Failed Playwright runs should still attempt to upload JSON summaries through `always()`.
+
+### M6.1-B acceptance checklist
+
+- [ ] `npm.cmd run check:static` PASS, including `portal/ci-results.js` and `scripts/ci-test-summary.js`.
+- [ ] `npm.cmd run test:unit-integration` PASS; `tests/ci-test-results.test.cjs` validates status mapping, ZIP decoding and error cases.
+- [ ] `npm.cmd run test:core` PASS (TC-001–TC-005, port 3100 free).
+- [ ] GitHub Actions `Core QA CI` on `feature/m6-1-ci-test-results` is green and uploads artifact `ci-test-case-results`.
+- [ ] In QA Portal CI Execution History, expand the **newest green** branch run; see accurate total and individual TC-001–TC-005 PASS statuses and durations.
+- [ ] Expand an older run without `ci-test-case-results` and verify a clear unavailable message rather than invented case outcomes.
+- [ ] Inspect a known pre-Playwright Static Gate negative run; its Playwright status is `NOT RUN`, without false test counts.
+- [ ] Verify CI report/artifact links work, and previous Local Execution History, Bug Draft, Human Review and Evidence continue functioning.
+- [ ] Optional controlled-defect CI run: verify TC-006 FAILED with short failure reason and its GitHub failure artifacts when intentionally dispatched.
+- [ ] Verify a missing/expired artifact or GitHub API rate limit results in a user-friendly message. Do not disclose tokens or raw repository credentials.
+
+**Status: IMPLEMENTED ON FEATURE BRANCH; NOT YET ACCEPTED.**
 
 ## Roadmap
 

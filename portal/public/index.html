@@ -72,7 +72,12 @@ a{color:#386ab5}a:hover{text-decoration:underline}
 <p id="run-status" role="status">No execution started.</p><div id="result-summary" class="muted" aria-live="polite">Structured test results will appear after execution.</div>
 <div style="overflow-x:auto"><table class="result-table" id="result-table" hidden><thead><tr><th>Test</th><th>Result</th><th>Duration</th></tr></thead><tbody id="result-rows"></tbody></table></div><pre class="run-output" id="run-output" hidden></pre>
 <p><a href="http://127.0.0.1:3100" target="_blank" rel="noopener noreferrer">Open Event Monitoring AUT ↗</a></p></section>
-<section class="panel" id="execution-history" style="margin-top:20px"><div class="heading"><h2>Execution History</h2><span class="tag">Run details</span></div><p class="muted">Select a run to expand its report and evidence directly below that run.</p><div id="history" class="history-list">No executions yet.</div></section>
+<section class="panel" id="execution-history" style="margin-top:20px"><div class="heading"><h2>Execution History</h2><span class="tag">Run details</span></div><p class="muted">Select a run to expand its report and evidence directly below that run.</p><div id="history" class="history-list">No executions yet.</div>
+<div style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px">
+  <div class="heading"><h3>GitHub Actions · CI Runs</h3><button id="ci-refresh" class="tag" type="button">Refresh CI</button></div>
+  <p class="muted">Read-only cloud execution status. Local runs and bug reviews remain unchanged.</p>
+  <div id="ci-history" class="history-list" aria-live="polite">Loading CI history...</div>
+</div></section>
 </main></div></div>
 <script>
 const list=document.getElementById('cases'),details=document.getElementById('details'),search=document.getElementById('search');
@@ -410,6 +415,45 @@ for(const navLink of document.querySelectorAll('.nav a')){
     navLink.classList.add('active');
   });
 }
+
+// M6.1: cloud execution history is read-only and separate from local execution.
+const ciHistoryEl=document.getElementById('ci-history');
+function ciLink(label,url){
+  const a=element('a',label);a.href=url;a.target='_blank';a.rel='noopener noreferrer';return a;
+}
+async function refreshCI(){
+  const btn=document.getElementById('ci-refresh');btn.disabled=true;
+  ciHistoryEl.replaceChildren(element('p','Loading GitHub Actions runs...'));
+  try{
+    const response=await fetch('/api/ci/runs',{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'CI history unavailable');
+    ciHistoryEl.replaceChildren();
+    if(!data.runs.length){ciHistoryEl.append(element('p','No CI executions found.'));return;}
+    for(const run of data.runs){
+      const entry=document.createElement('div');entry.className='history-entry';
+      const header=document.createElement('div');header.className='history-toggle';
+      const text=document.createElement('span');text.className='history-main';
+      text.append(element('strong','CI #'+run.number+' · '+(run.branch||'Unknown branch')));
+      text.append(element('small',(run.event||'unknown')+' · '+run.sha+' · '+(run.createdAt?new Date(run.createdAt).toLocaleString():'Unknown date')));
+      const status=element('span',run.conclusion||run.status||'Unknown');status.className='status-chip '+(run.conclusion==='success'?'passed':run.conclusion==='failure'?'failed':'');
+      header.append(text,status);
+      const panel=document.createElement('div');panel.className='run-detail';
+      panel.append(ciLink('View GitHub Run / Reports / Artifacts ↗',run.url));
+      const result=element('p','Loading Playwright execution status...');panel.append(result);
+      entry.append(header,panel);ciHistoryEl.append(entry);
+      fetch('/api/ci/runs/'+encodeURIComponent(run.id),{cache:'no-store'}).then(async r=>{
+        const data=await r.json();if(!r.ok)throw Error(data.error||'Unavailable');
+        const ex=data.execution;
+        result.textContent='Playwright: '+ex.state.toUpperCase()+' — '+ex.summary+(ex.cause?' Failed step: '+ex.cause:'');
+      }).catch(error=>{result.textContent='Unable to load test status: '+error.message;});
+    }
+  }catch(error){ciHistoryEl.replaceChildren(element('p',error.message));}
+  finally{btn.disabled=false;}
+}
+document.getElementById('ci-refresh').addEventListener('click',refreshCI);
+refreshCI();
+
 refreshRun();refreshHistory();setInterval(refreshRun,1500);setInterval(refreshHistory,3000);
 fetch('/api/test-cases').then(r=>{if(!r.ok)throw Error('HTTP '+r.status);return r.json()}).then(data=>{cases=data;document.getElementById('count').textContent=cases.length;document.getElementById('automated').textContent=cases.length;renderDetails(cases[0]);updateSelectionUI();}).catch(e=>{list.textContent='Unable to load test specifications: '+e.message});
 </script></body></html>

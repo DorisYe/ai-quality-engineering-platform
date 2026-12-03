@@ -74,6 +74,11 @@ a{color:#386ab5}a:hover{text-decoration:underline}
 <div style="overflow-x:auto"><table class="result-table" id="result-table" hidden><thead><tr><th>Test</th><th>Result</th><th>Duration</th></tr></thead><tbody id="result-rows"></tbody></table></div><pre class="run-output" id="run-output" hidden></pre>
 <p><a href="http://127.0.0.1:3100" target="_blank" rel="noopener noreferrer">Open Event Monitoring AUT ↗</a></p></section>
 <section class="panel" id="execution-history" style="margin-top:20px"><div class="heading"><h2>Local Execution History</h2><button id="local-refresh" class="tag" type="button">Refresh Local</button></div><p class="muted">Select a run to expand its report and evidence directly below that run.</p><div id="history" class="history-list">No executions yet.</div>
+<div id="cloud-execution" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
+  <div class="heading"><h2>Cloud Test Execution</h2><button id="cloud-run-core" class="run" type="button">Run Core Tests on GitHub</button></div>
+  <p class="muted">Manually trigger GitHub Actions on main: TC-001–TC-005. A separate Actions Write token is required. This does not start a local test.</p>
+  <p id="cloud-run-feedback" class="muted" role="status" aria-live="polite">No cloud run requested from this Portal session.</p>
+</div>
 <div id="ci-execution-history" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
   <div class="heading"><h2>CI Execution History</h2><button id="ci-refresh" class="tag" type="button">Refresh CI</button></div>
   <p class="muted">GitHub Actions runs · newest first. Click a run to view Playwright status, reports and artifacts.</p>
@@ -524,6 +529,23 @@ async function refreshCI(options={}){
     ciHistoryEl.replaceChildren(element('p','CI history unavailable: '+error.message));
   }finally{btn.disabled=false;}
 }
+const cloudRunButton=document.getElementById('cloud-run-core');
+const cloudFeedback=document.getElementById('cloud-run-feedback');
+cloudRunButton.addEventListener('click',async()=>{
+  if(!window.confirm('Trigger Core QA CI on main (TC-001–TC-005)? This starts a new GitHub Actions run.'))return;
+  cloudRunButton.disabled=true;
+  cloudFeedback.textContent='Submitting cloud execution request...';
+  try{
+    const response=await fetch('/api/ci/dispatch',{
+      method:'POST',headers:{'Content-Type':'application/json'},body:'{}'
+    });
+    const result=await response.json();
+    if(!response.ok)throw Error(result.error||'Cloud execution request failed');
+    cloudFeedback.textContent=result.message;
+    await refreshCI();
+  }catch(error){cloudFeedback.textContent='Cloud run not requested: '+error.message;}
+  finally{cloudRunButton.disabled=false;}
+});
 document.getElementById('ci-refresh').addEventListener('click',()=>refreshCI({scrollToLatest:true}));
 document.getElementById('local-refresh').addEventListener('click',()=>{historySignature='';refreshHistory();});
 refreshCI();

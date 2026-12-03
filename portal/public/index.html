@@ -79,6 +79,21 @@ a{color:#386ab5}a:hover{text-decoration:underline}
   <p class="muted">Manually trigger GitHub Actions on main: TC-001–TC-005. A separate Actions Write token is required. This does not start a local test.</p>
   <p id="cloud-run-feedback" class="muted" role="status" aria-live="polite">No cloud run requested from this Portal session.</p>
 </div>
+<div id="recurring-cloud-schedule" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
+  <div class="heading"><h2>Recurring Cloud Schedule</h2><span class="tag">America/Toronto</span></div>
+  <p class="muted">GitHub checks once per hour. Scheduled runs are best-effort; exact execution time is not guaranteed. Only Core Tests TC-001–TC-005 are scheduled.</p>
+  <div class="selection-toolbar" style="gap:16px">
+    <label><input type="checkbox" id="schedule-enabled"> Enabled</label>
+    <label>Repeat <select id="schedule-frequency"><option value="daily">Daily</option><option value="weekdays">Weekdays (Mon–Fri)</option><option value="weekly">Weekly</option></select></label>
+    <label id="schedule-weekday-wrapper" hidden>Day <select id="schedule-weekday">
+      <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
+      <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
+    </select></label>
+    <label>Hour <select id="schedule-hour" aria-label="Toronto hour"></select> Toronto time</label>
+    <button id="schedule-save" class="run" type="button">Save Schedule</button>
+  </div>
+  <p id="schedule-feedback" class="muted" role="status" aria-live="polite">Loading schedule...</p>
+</div>
 <div id="ci-execution-history" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
   <div class="heading"><h2>CI Execution History</h2><button id="ci-refresh" class="tag" type="button">Refresh CI</button></div>
   <p class="muted">GitHub Actions runs · newest first. Click a run to view Playwright status, reports and artifacts.</p>
@@ -529,6 +544,59 @@ async function refreshCI(options={}){
     ciHistoryEl.replaceChildren(element('p','CI history unavailable: '+error.message));
   }finally{btn.disabled=false;}
 }
+// M6.3: recurring schedule configuration is stored in GitHub, not in the browser.
+const scheduleEnabled=document.getElementById('schedule-enabled');
+const scheduleFrequency=document.getElementById('schedule-frequency');
+const scheduleWeekday=document.getElementById('schedule-weekday');
+const scheduleWeekdayWrapper=document.getElementById('schedule-weekday-wrapper');
+const scheduleHour=document.getElementById('schedule-hour');
+const scheduleFeedback=document.getElementById('schedule-feedback');
+const scheduleSave=document.getElementById('schedule-save');
+for(let h=0;h<24;h++){
+  const option=document.createElement('option');option.value=String(h);
+  option.textContent=String(h).padStart(2,'0')+':00';
+  scheduleHour.append(option);
+}
+function scheduleFields(){
+  scheduleWeekdayWrapper.hidden=scheduleFrequency.value!=='weekly';
+}
+scheduleFrequency.addEventListener('change',scheduleFields);
+async function loadSchedule(){
+  try{
+    const response=await fetch('/api/ci/schedule',{cache:'no-store'});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'Schedule unavailable');
+    const config=data.schedule;
+    scheduleEnabled.checked=config.enabled;
+    scheduleFrequency.value=config.frequency;
+    scheduleHour.value=String(config.hour);
+    scheduleWeekday.value=String(config.weekday===null?1:config.weekday);
+    scheduleFields();
+    scheduleFeedback.textContent=data.configured?
+      'Saved schedule loaded. '+(config.enabled?'Enabled.':'Disabled.'):
+      'No schedule saved yet. Recurring execution is disabled by default.';
+  }catch(error){scheduleFeedback.textContent='Unable to load schedule: '+error.message;}
+}
+scheduleSave.addEventListener('click',async()=>{
+  const config={enabled:scheduleEnabled.checked,frequency:scheduleFrequency.value,
+    hour:Number(scheduleHour.value),
+    weekday:scheduleFrequency.value==='weekly'?Number(scheduleWeekday.value):null,
+    timezone:'America/Toronto'};
+  if(!window.confirm((config.enabled?'Enable':'Disable')+' recurring cloud execution with these settings?'))return;
+  scheduleSave.disabled=true;scheduleFeedback.textContent='Saving recurring schedule...';
+  try{
+    const response=await fetch('/api/ci/schedule',{
+      method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
+    const data=await response.json();
+    if(!response.ok)throw Error(data.error||'Unable to save schedule');
+    scheduleFeedback.textContent=config.enabled?
+      'Schedule saved: '+config.frequency+' at '+String(config.hour).padStart(2,'0')+':00 Toronto time. GitHub runs are best-effort.':
+      'Recurring cloud execution disabled. Existing CI runs are not affected.';
+  }catch(error){scheduleFeedback.textContent='Schedule not saved: '+error.message;}
+  finally{scheduleSave.disabled=false;}
+});
+loadSchedule();
+
 const cloudRunButton=document.getElementById('cloud-run-core');
 const cloudFeedback=document.getElementById('cloud-run-feedback');
 cloudRunButton.addEventListener('click',async()=>{

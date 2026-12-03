@@ -239,3 +239,13 @@ The artifact listing includes **`ci-test-case-results`** (artifact ID `157721330
 **Boundaries of this verification:** The Actions job and artifact listings validate workflow behavior, but do not independently establish the contents of every per-case JSON row in the browser. Pre-Playwright negative UI states, prior-run artifact expiration and controlled-defect browser display were not newly reproduced as part of this final check. They have documented handling and automated logic/tests, and remain optional regression scenarios rather than blocking the confirmed normal-path implementation. A full M6.1 acceptance should not be represented as independent browser testing of these cases.
 
 **Handoff status: READY FOR PR REVIEW / MERGE, subject to any outstanding owner visual checks.** The branch is ahead of main; avoid starting M6.2 changes on this branch.
+
+## Final owner acceptance — 2026-12-03
+
+**M6.1 ACCEPTED.** The project owner confirmed in the QA Portal browser that the newest CI Run expands successfully and displays all five core test cases (TC-001–TC-005) with PASS statuses and durations. Previously, the owner confirmed successful Windows Credential Manager setup, restart without token re-entry, CI History and CI Results visibility.
+
+**CI evidence:** GitHub Actions push run #58 and pull_request run #59 for the preceding branch revision both completed successfully. This acceptance note is documentary and does not change the implementation.
+
+Remaining edge-condition exercises (expired artifact, manually induced pre-Playwright failure, TC-006 controlled defect visualization) are non-blocking future regression cases and not claims of owner-tested success.
+
+**Final status: M6.1 CLOSED / ACCEPTED — ready for PR #8 merge to main.** M6.2 should start from the merged main branch.

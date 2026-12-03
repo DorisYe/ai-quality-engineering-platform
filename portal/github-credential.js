@@ -4,14 +4,15 @@ const path = require('node:path');
 const { execFileSync } = require('node:child_process');
 
 let cachedToken;
-function loadWindowsCredential() {
+let cachedDispatchToken;
+function loadWindowsCredential(scope = 'ReadOnly') {
   const script = path.resolve(__dirname, '../scripts/github-credential.ps1');
   try {
     // Secret travels only through this local child process's stdout pipe, not via command arguments.
     // No shell, no logging, and a short bounded timeout.
     return execFileSync('powershell.exe',
       ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass',
-        '-File', script, '-Action', 'read'],
+        '-File', script, '-Action', 'read', '-Scope', scope],
       { encoding: 'utf8', stdio: ['ignore','pipe','pipe'], timeout: 8000, maxBuffer: 8192 }
     ).trim() || null;
   } catch (_error) {
@@ -31,4 +32,14 @@ function getGitHubToken(options = {}) {
   return cachedToken;
 }
 
-module.exports = { getGitHubToken };
+function getGitHubDispatchToken(options = {}) {
+  const env = options.env || process.env;
+  if (env.GITHUB_DISPATCH_TOKEN) return env.GITHUB_DISPATCH_TOKEN;
+  const platform = options.platform || process.platform;
+  if (platform !== 'win32') return null;
+  if (options.loader) return options.loader('Dispatch');
+  if (cachedDispatchToken === undefined) cachedDispatchToken = loadWindowsCredential('Dispatch');
+  return cachedDispatchToken;
+}
+
+module.exports = { getGitHubToken, getGitHubDispatchToken };

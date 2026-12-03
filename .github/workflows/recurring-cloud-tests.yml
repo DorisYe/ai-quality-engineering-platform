@@ -1,0 +1,40 @@
+name: Recurring Cloud Test Scheduler
+
+on:
+  schedule:
+    # Hourly check. GitHub Actions schedules are best-effort and can be delayed.
+    - cron: '13 * * * *'
+  workflow_dispatch:
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: qa-recurring-scheduler
+  cancel-in-progress: false
+
+jobs:
+  evaluate:
+    name: Evaluate recurring QA schedule
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    env:
+      QA_RECURRING_SCHEDULE: ${{ vars.QA_RECURRING_SCHEDULE }}
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Set up Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: '22'
+      - name: Check if recurring schedule is due
+        id: due
+        run: node scripts/recurring-scheduler.js
+      - name: Trigger existing Core QA CI
+        if: ${{ steps.due.outputs.due == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api -X POST "repos/${{ github.repository }}/actions/workflows/core-qa-ci.yml/dispatches" \
+            -f ref=main -f "inputs[test_mode]=core"

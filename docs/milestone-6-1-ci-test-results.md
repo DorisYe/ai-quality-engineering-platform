@@ -11,13 +11,11 @@ Extend the existing QA Portal to show cloud CI execution information while keepi
 - `GET /api/ci/runs`: recent 20 workflow runs; metadata, status, branch, short SHA and GitHub run URL.
 - `GET /api/ci/runs/:id`: read GitHub job steps and determine whether Playwright **passed**, **failed**, is **running**, or was **not run** due to an earlier pipeline failure.
 - Portal Execution History adds an independent **GitHub Actions · CI Runs** section and manual Refresh. Local execution history is untouched.
-- Read-only `GITHUB_TOKEN` is used **only by the Portal backend**. Minimum GitHub fine-grained PAT repository permission: Actions Read (and required metadata access). Token must not be hardcoded, uploaded to Git, or entered into the browser.
+- Public repository: no token required for CI history API reads (subject to unauthenticated GitHub API rate limits). For private repositories or higher rate limits, a read-only `GITHUB_TOKEN` may be used **only by the Portal backend**. Token must not be hardcoded, uploaded to Git, or entered into the browser.
 
 ## Configuration (Windows PowerShell)
 
-Get a fine-grained PAT scoped to `DorisYe/ai-quality-engineering-platform` with Actions **Read-only** permission.
-
-From project root:
+For the **public** repository, you do not need to create a token. From the project root:
 
 ```powershell
 git fetch origin
@@ -27,8 +25,7 @@ npm.cmd run check:static
 npm.cmd run test:unit-integration
 npm.cmd run test:core
 
-# Token is set for this terminal session only; do not paste the token in chat or a commit.
-$env:GITHUB_TOKEN = Read-Host "GitHub token"
+# No token is needed for public repository access.
 npm.cmd run portal
 ```
 
@@ -42,8 +39,8 @@ If tracking the branch already, use `git switch feature/m6-1-ci-test-results` an
 - [ ] Local `test:unit-integration` PASS; new `ci-runs.test.cjs` included.
 - [ ] Local `test:core` PASS, TC-001–TC-005.
 - [ ] New branch's GitHub Actions three quality gates PASS.
-- [ ] With no token, CI section shows useful error and Local Runs continues working.
-- [ ] With read-only token, CI section lists correct GitHub run number, branch, trigger and status.
+- [ ] With no token and repository public, CI section loads GitHub Actions history and Local Runs continues working.
+- [ ] CI section lists correct GitHub run number, branch, trigger and status; rate-limit/API errors are safe and understandable.
 - [ ] Select an actual green CI run: Playwright PASSED appears.
 - [ ] Select an earlier static-check negative failure: Playwright NOT RUN appears, with failed prerequisite named.
 - [ ] GitHub Run / Artifacts link opens correct private run (may require browser GitHub login).

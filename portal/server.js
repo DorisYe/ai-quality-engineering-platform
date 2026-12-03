@@ -23,6 +23,10 @@ app.get('/api/ci/runs', async (_req, res) => {
   try { res.json({runs: await ciRuns.listRuns()}); }
   catch (error) { res.status(error.code === 'NOT_CONFIGURED' ? 503 : 502).json({error:error.message}); }
 });
+app.get('/api/ci/runs/:id/test-results', async (req, res) => {
+  try { res.json(await ciRuns.testResults(req.params.id)); }
+  catch (error) { res.status(error.code === 'BAD_ID' ? 400 : 502).json({error:error.message}); }
+});
 app.get('/api/ci/runs/:id', async (req, res) => {
   try { res.json(await ciRuns.detail(req.params.id)); }
   catch (error) { res.status(error.code === 'BAD_ID' ? 400 : error.code === 'NOT_CONFIGURED' ? 503 : 502).json({error:error.message}); }

@@ -15,7 +15,7 @@ function validateSchedule(input){
   if(!Number.isInteger(input.hour)||input.hour<0||input.hour>23)throw Error('Scheduled hour must be 0–23.');
   if(input.timezone!==TIMEZONE)throw Error('Time zone must be America/Toronto.');
   if(input.frequency==='weekly'&&(!Number.isInteger(input.weekday)||input.weekday<0||input.weekday>6))throw Error('Weekly schedule needs a weekday 0–6.');
-  if(input.weekday!==undefined&&(!Number.isInteger(input.weekday)||input.weekday<0||input.weekday>6))throw Error('Invalid weekday.');
+  if(input.weekday!==undefined&&input.weekday!==null&&(!Number.isInteger(input.weekday)||input.weekday<0||input.weekday>6))throw Error('Invalid weekday.');
   return {enabled:input.enabled,frequency:input.frequency,hour:input.hour,
     weekday:input.frequency==='weekly'?input.weekday:null,timezone:TIMEZONE};
 }

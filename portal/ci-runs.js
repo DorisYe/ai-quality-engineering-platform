@@ -1,6 +1,7 @@
 'use strict';
 
 // Read-only GitHub Actions integration. No credentials are sent to the browser.
+const {extractSummary,normalizeSummary}=require('./ci-results');
 const OWNER = 'DorisYe';
 const REPO = 'ai-quality-engineering-platform';
 const WORKFLOW = 'core-qa-ci.yml';
@@ -71,4 +72,36 @@ async function detail(id, fetchFn) {
   return {id:Number(id), execution:summarizeTestExecution(steps), url:GH_ROOT+'/actions/runs/'+id,
     reportUrl:GH_ROOT+'/actions/runs/'+id+'#artifacts'};
 }
-module.exports = {configured, listRuns, detail, summarizeRun, summarizeTestExecution};
+
+async function testResults(id, fetchFn=fetch){
+  if(!/^[1-9]\\d{0,17}$/.test(String(id))){
+    const err=new Error('Invalid CI run ID');err.code='BAD_ID';throw err;
+  }
+  const data=await github('/actions/runs/'+id+'/artifacts?per_page=100',fetchFn);
+  const artifact=(data.artifacts||[]).find(a=>a.name==='ci-test-case-results'&&!a.expired);
+  if(!artifact)return {available:false,reason:'Structured test results are unavailable or have expired (7-day retention).'};
+  const url=BASE+'/repos/'+OWNER+'/'+REPO+'/actions/artifacts/'+artifact.id+'/zip';
+  const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
+  if(configured())headers.Authorization='Bearer '+process.env.GITHUB_TOKEN;
+  const response=await fetchFn(url,{headers,signal:AbortSignal.timeout(15000)});
+  if(!response.ok){
+    return {available:false,reason:'Could not retrieve the CI test results artifact. Open GitHub Run for details.'};
+  }
+  const advertised=Number(response.headers?.get?.('content-length')||0);
+  if(advertised>6*1024*1024)return {available:false,reason:'CI test results artifact is too large.'};
+  // Prevent unbounded buffering if an API or redirect response is unexpectedly large.
+  const chunks=[];let total=0;
+  if(!response.body)return {available:false,reason:'CI artifact content is unavailable.'};
+  for await(const chunk of response.body){
+    total+=chunk.length;
+    if(total>6*1024*1024){
+      if(typeof response.body.cancel==='function')await response.body.cancel().catch(()=>{});
+      return {available:false,reason:'CI test results artifact exceeds size limit.'};
+    }
+    chunks.push(Buffer.from(chunk));
+  }
+  try{return {available:true,...normalizeSummary(extractSummary(Buffer.concat(chunks)))};}
+  catch(_error){return {available:false,reason:'CI test result data could not be read.'};}
+}
+
+module.exports = {configured, listRuns, detail, testResults, summarizeRun, summarizeTestExecution};

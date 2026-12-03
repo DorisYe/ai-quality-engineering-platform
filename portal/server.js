@@ -4,6 +4,7 @@ const cases = require('./test-cases');
 const runner = require('./test-runner');
 const bugReview = require('./bug-review');
 const ciRuns = require('./ci-runs');
+const ciDispatch = require('./ci-dispatch');
 const app = express();
 app.disable('x-powered-by');
 app.use(express.json({ limit: '32kb' }));
@@ -18,6 +19,19 @@ app.get('/api/test-cases', (_req, res) => res.json(cases));
 app.get('/api/test-cases/:id', (req, res) => {
   const item = cases.find(testCase => testCase.id === req.params.id);
   return item ? res.json(item) : res.status(404).json({ error: 'Test case not found' });
+});
+app.post('/api/ci/dispatch', async (req,res) => {
+  // Only a fixed, approved core workflow on main may be invoked from QA Portal.
+  // No arbitrary branch, workflow or input is accepted from the browser.
+  if (!req.is('application/json') || !req.body || Object.keys(req.body).length > 0)
+    return res.status(400).json({error:'Dispatch request must be an empty JSON object.'});
+  if (req.get('origin') !== 'http://127.0.0.1:'+(process.env.QA_PORT||3200))
+    return res.status(403).json({error:'A local Portal origin is required.'});
+  try { return res.status(202).json(await ciDispatch.dispatchCore()); }
+  catch(error){
+    const status=error.code==='NO_DISPATCH_TOKEN'?503:error.code==='TOO_SOON'?429:502;
+    return res.status(status).json({error:error.message});
+  }
 });
 app.get('/api/ci/runs', async (_req, res) => {
   try { res.json({runs: await ciRuns.listRuns()}); }

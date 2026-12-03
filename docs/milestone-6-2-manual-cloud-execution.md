@@ -55,3 +55,13 @@ Revoking the corresponding fine-grained PAT on GitHub is a separate operation.
 - [ ] Local Runs, Bug Drafts and Human Review unchanged.
 
 **Implementation status: COMMITTED ON FEATURE BRANCH; pending real GitHub dispatch and Windows UI acceptance.**
+
+## Owner acceptance record — 2026-12-03
+
+The project owner confirmed **M6.2 UI and manual cloud execution acceptance succeeded**. This includes the ability to trigger cloud core tests from the Portal using the separate dispatch credential and see the resulting CI execution flow. Confirmation is owner-reported, not an independent reproduction of the Windows browser environment.
+
+The branch Core QA CI run [#64](https://github.com/DorisYe/ai-quality-engineering-platform/actions/runs/47202997367) was independently checked and completed **SUCCESS** (branch SHA `1a9e45ae0e30caa659bc21928a074e1d75cdf931`). The final documentation update will generate another CI run.
+
+**M6.2 acceptance: owner-confirmed primary path PASS.** Negative edge-case UI exercises not separately demonstrated remain recorded in the checklist and are not claimed as individually tested. This milestone is ready for PR review and merge once the final branch CI passes.
+
+The key conceptual question about **Local vs Cloud execution, test coverage, main vs working-tree code, and Quality Gates** has been recorded in `docs/milestone-6-questions.md` for the final M6 review.

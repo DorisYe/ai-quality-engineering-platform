@@ -2,13 +2,14 @@
 
 // Read-only GitHub Actions integration. No credentials are sent to the browser.
 const {extractSummary,normalizeSummary}=require('./ci-results');
+const {getGitHubToken}=require('./github-credential');
 const OWNER = 'DorisYe';
 const REPO = 'ai-quality-engineering-platform';
 const WORKFLOW = 'core-qa-ci.yml';
 const BASE = 'https://api.github.com';
 const GH_ROOT = 'https://github.com/' + OWNER + '/' + REPO;
 
-function configured() { return Boolean(process.env.GITHUB_TOKEN); }
+function configured() { return Boolean(getGitHubToken()); }
 
 function githubApiError(response) {
   // GitHub uses 403 for both permission problems and rate limits.
@@ -44,7 +45,8 @@ async function github(path, fetchFn = fetch) {
     Accept: 'application/vnd.github+json',
     'X-GitHub-Api-Version': '2022-11-28'
   };
-  if (configured()) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
+  const token=getGitHubToken();
+  if (token) headers.Authorization = 'Bearer ' + token;
   const response = await fetchFn(BASE + '/repos/' + OWNER + '/' + REPO + path, {
     headers,
     signal: AbortSignal.timeout(12000)
@@ -104,7 +106,8 @@ async function testResults(id, fetchFn=fetch){
   if(!artifact)return {available:false,reason:'Structured test results are unavailable or have expired (7-day retention).'};
   const url=BASE+'/repos/'+OWNER+'/'+REPO+'/actions/artifacts/'+artifact.id+'/zip';
   const headers={Accept:'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'};
-  if(configured())headers.Authorization='Bearer '+process.env.GITHUB_TOKEN;
+  const token=getGitHubToken();
+  if(token)headers.Authorization='Bearer '+token;
   const response=await fetchFn(url,{headers,signal:AbortSignal.timeout(15000)});
   if(!response.ok){
     return {available:false,reason:'Could not retrieve the CI test results artifact. Open GitHub Run for details.'};

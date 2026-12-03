@@ -1,7 +1,9 @@
 param(
   [Parameter(Mandatory=$true)]
   [ValidateSet('save','read','delete')]
-  [string]$Action
+  [string]$Action,
+  [ValidateSet('ReadOnly','Dispatch')]
+  [string]$Scope = 'ReadOnly'
 )
 $ErrorActionPreference = 'Stop'
 
@@ -16,7 +18,7 @@ using System.Security;
 public static class QAPortalCredential {
     private const int Generic = 1;
     private const int LocalMachine = 2;
-    private const string Target = "QA-Portal/GitHub-Actions-ReadOnly";
+    private static string Target(string scope) { return scope == "Dispatch" ? "QA-Portal/GitHub-Actions-Dispatch" : "QA-Portal/GitHub-Actions-ReadOnly"; }
 
     [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
     private struct Credential {
@@ -46,7 +48,7 @@ public static class QAPortalCredential {
     [DllImport("Advapi32.dll", EntryPoint="CredFree")]
     private static extern void CredFree(IntPtr pointer);
 
-    public static void Save(SecureString secret) {
+    public static void Save(string scope, SecureString secret) {
         if (secret == null || secret.Length == 0) throw new ArgumentException("Token cannot be empty");
         var ptr = Marshal.SecureStringToGlobalAllocUnicode(secret);
         try {
@@ -54,7 +56,7 @@ public static class QAPortalCredential {
             if (bytes > 2560) throw new ArgumentException("Token exceeds Windows Credential Manager size limit");
             var credential = new Credential {
                 Type = Generic,
-                TargetName = Target,
+                TargetName = Target(scope),
                 UserName = Environment.UserName,
                 Persist = LocalMachine,
                 CredentialBlob = ptr,
@@ -66,9 +68,9 @@ public static class QAPortalCredential {
         finally { Marshal.ZeroFreeGlobalAllocUnicode(ptr); }
     }
 
-    public static string Read() {
+    public static string Read(string scope) {
         IntPtr ptr;
-        if (!CredRead(Target, Generic, 0, out ptr)) {
+        if (!CredRead(Target(scope), Generic, 0, out ptr)) {
             int error = Marshal.GetLastWin32Error();
             if (error == 1168) return null; // Not found; anonymous public repo access remains available.
             throw new Win32Exception(error, "Credential Manager read failed");
@@ -82,8 +84,8 @@ public static class QAPortalCredential {
         finally { CredFree(ptr); }
     }
 
-    public static bool Delete() {
-        if (CredDelete(Target, Generic, 0)) return true;
+    public static bool Delete(string scope) {
+        if (CredDelete(Target(scope), Generic, 0)) return true;
         int error = Marshal.GetLastWin32Error();
         if (error == 1168) return false;
         throw new Win32Exception(error, "Credential Manager delete failed");
@@ -93,20 +95,20 @@ public static class QAPortalCredential {
 
 switch ($Action) {
   'save' {
-    $secret = Read-Host 'GitHub Actions Read-only Token' -AsSecureString
+    $secret = Read-Host ('GitHub Actions ' + $Scope + ' Token') -AsSecureString
     try {
-      [QAPortalCredential]::Save($secret)
-      Write-Host 'GitHub token saved in Windows Credential Manager.'
+      [QAPortalCredential]::Save($Scope, $secret)
+      Write-Host ('GitHub ' + $Scope + ' token saved in Windows Credential Manager.')
     }
     finally { if ($null -ne $secret) { $secret.Dispose() } }
   }
   'read' {
-    $token = [QAPortalCredential]::Read()
+    $token = [QAPortalCredential]::Read($Scope)
     if ($null -ne $token) { [Console]::Out.Write($token) }
     $token = $null
   }
   'delete' {
-    [void][QAPortalCredential]::Delete()
+    [void][QAPortalCredential]::Delete($Scope)
     Write-Host 'QA Portal GitHub credential cleared (if present).'
   }
 }

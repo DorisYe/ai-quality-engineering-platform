@@ -99,3 +99,50 @@ The following fixes have been committed to `portal/public/index.html`:
 - [ ] Run `npm.cmd run check:static`, `npm.cmd run test:unit-integration`, `npm.cmd run test:core` after pulling the changes.
 
 **UI status: IMPLEMENTED, acceptance pending.**
+
+## GitHub API authentication and error messages — December 2026
+
+A **public repository** can be read anonymously but GitHub applies lower unauthenticated API limits. For reliable CI Execution History, use a **fine-grained Personal Access Token with read-only scope**, configured only in the local QA Portal backend.
+
+### GitHub token creation
+
+1. Open GitHub **Settings → Developer settings → Personal access tokens → Fine-grained tokens** and select **Generate new token**.
+2. Resource owner: your GitHub account. Repository access: **Only select repositories** → `DorisYe/ai-quality-engineering-platform`.
+3. Repository permissions: **Actions → Read-only** (Metadata Read is automatically included). Do not grant Write, Workflows, or Administration permissions. Choose an expiration date.
+4. Generate and copy the token privately. **Never send the token in chat, commit it, or paste it into the browser UI**.
+
+### Windows PowerShell setup
+
+In the terminal where QA Portal will start:
+
+```powershell
+# Pull the updated code while QA Portal is stopped.
+git pull origin feature/m6-1-ci-test-results
+
+# Prompt for the token without echoing it in the terminal.
+$secureToken = Read-Host "GitHub Read-only Token" -AsSecureString
+$env:GITHUB_TOKEN = [System.Net.NetworkCredential]::new("", $secureToken).Password
+Remove-Variable secureToken
+
+npm.cmd run portal
+```
+
+Then visit `http://127.0.0.1:3200` and select **Refresh CI**. The environment variable lasts for that PowerShell process and its child processes. On a new PowerShell session, configure it again. To clear it after stopping the portal, use `Remove-Item Env:GITHUB_TOKEN`. Do not save it in repository files, PowerShell profiles, or other unencrypted locations.
+
+### Distinct error states
+
+- **Rate Limited**: a 403 with `x-ratelimit-remaining: 0`, or a 429; shows a retry time where GitHub provides an appropriate header. Do not repeatedly refresh before that time.
+- **Authentication Failed**: 401; verify token validity/expiration.
+- **Access Denied**: other 403s; verify the repository and Actions Read permissions.
+- **Not Found**: 404; verify workflow/repository visibility.
+- **GitHub Unavailable**: other HTTP errors.
+
+GitHub headers are inspected by the **backend only**. Errors do not expose raw token or authorization headers. The API errors are classified with unit tests; final runtime validation is still required.
+
+### Acceptance checks
+
+- [ ] `Core QA CI` succeeds on branch with updated error classifier.
+- [ ] Using a valid read-only token, **Refresh CI** loads runs.
+- [ ] No token is displayed in browser, DevTools API response, commit, or UI.
+- [ ] Unit tests `tests/ci-api-errors.test.cjs` PASS, including 401/403/404/429/503 scenarios.
+- [ ] Existing local Execution History remains unaffected.

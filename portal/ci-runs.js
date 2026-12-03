@@ -10,21 +10,19 @@ const GH_ROOT = 'https://github.com/' + OWNER + '/' + REPO;
 function configured() { return Boolean(process.env.GITHUB_TOKEN); }
 
 async function github(path, fetchFn = fetch) {
-  if (!configured()) {
-    const err = new Error('Configure GITHUB_TOKEN on the Portal backend to view private CI runs.');
-    err.code = 'NOT_CONFIGURED'; throw err;
-  }
+  // Public repositories can be read without a token. Optional authentication raises API rate limits.
+  const headers = {
+    Accept: 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (configured()) headers.Authorization = 'Bearer ' + process.env.GITHUB_TOKEN;
   const response = await fetchFn(BASE + '/repos/' + OWNER + '/' + REPO + path, {
-    headers: {
-      Accept: 'application/vnd.github+json',
-      Authorization: 'Bearer ' + process.env.GITHUB_TOKEN,
-      'X-GitHub-Api-Version': '2022-11-28'
-    },
+    headers,
     signal: AbortSignal.timeout(12000)
   });
   if (!response.ok) {
     const err = new Error(
-      response.status === 401 || response.status === 403 ? 'GitHub access denied or rate limited. Check token Actions: Read permission.' :
+      response.status === 401 || response.status === 403 ? 'GitHub API access denied or rate limited. For public repositories, try again later or configure an optional read-only token.' :
       response.status === 404 ? 'CI workflow not found or token lacks access.' :
       'GitHub API unavailable (HTTP ' + response.status + ').'
     );

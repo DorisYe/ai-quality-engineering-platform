@@ -55,3 +55,28 @@ The GitHub Actions REST run/job API does **not** return the individual Playwrigh
 M6.2 Manual GitHub Actions execution; M6.3 Recurring Schedule; M6.4 One-Time Schedule. M7 Release Quality Dashboard remains separate.
 
 **Status: IN PROGRESS — stage A code committed but acceptance pending.**
+
+
+## M6.1-A UI refinement — pending local acceptance
+
+The following fixes have been committed to `portal/public/index.html`:
+
+1. Sticky left navigation on desktop (with normal, non-sticky responsive behavior on narrow screens).
+2. History areas labelled **Local Execution History** and **CI Execution History**.
+3. The former unused `Run details` badge is replaced by a working `Refresh Local` button.
+4. `Refresh CI` sorts newest runs first, preserves existing content until the response is ready, and positions the viewport at the first/newest CI entry.
+5. CI run entries now start **collapsed**; clicking their header toggles open/closed. Detail requests load on demand, not eagerly for all twenty runs. A manually expanded run stays expanded after refresh if it is still present.
+
+### UI acceptance checks
+
+- [ ] Scroll below the Test Execution panel on desktop; the left navigation stays visible.
+- [ ] Verify both Local / CI history headings and sidebar links target the correct sections.
+- [ ] Run a local test, click `Refresh Local`, and check status/history updates without affecting CI.
+- [ ] Scroll near the bottom of CI history; click `Refresh CI`; the viewport moves to the **latest CI record** at the top.
+- [ ] Verify CI entries are collapsed on first load and each expands/collapses on click.
+- [ ] Expand one entry, then another; only one CI detail should remain open.
+- [ ] Expand a CI run and click refresh; an existing expanded run should remain open if still returned.
+- [ ] Verify CI data remains read-only and local Test Case / Bug Review functionality is unchanged.
+- [ ] Run `npm.cmd run check:static`, `npm.cmd run test:unit-integration`, `npm.cmd run test:core` after pulling the changes.
+
+**UI status: IMPLEMENTED, acceptance pending.**

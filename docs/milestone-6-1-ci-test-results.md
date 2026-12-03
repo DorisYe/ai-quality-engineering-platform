@@ -146,3 +146,61 @@ GitHub headers are inspected by the **backend only**. Errors do not expose raw t
 - [ ] No token is displayed in browser, DevTools API response, commit, or UI.
 - [ ] Unit tests `tests/ci-api-errors.test.cjs` PASS, including 401/403/404/429/503 scenarios.
 - [ ] Existing local Execution History remains unaffected.
+
+## Persistent Windows Credential Manager integration — December 2026
+
+**Implemented on feature branch; awaiting Windows runtime verification.**
+
+The Portal automatically checks for GitHub API credentials in the following order:
+
+1. Existing `GITHUB_TOKEN` environment variable (useful for temporary overrides).
+2. Windows Credential Manager generic credential `QA-Portal/GitHub-Actions-ReadOnly` via `scripts/github-credential.ps1 -Action read` (Windows only).
+3. Anonymous public GitHub API access if no credential is available.
+
+The local Node.js process starts a short-lived PowerShell child process to read the credential. The token moves through a local stdout pipe into backend process memory; it is **not** stored in repository files, sent to the browser, or included in process command arguments. The secret remains accessible to processes operating with the same Windows user credentials, so protect that account. Windows Credential Manager encrypts secrets at rest but cannot protect against a compromised local user account. For CI runners on Ubuntu the credential-loading step is skipped; existing unit tests use a simulated Windows token loader.
+
+### First-time setup (one time only)
+
+1. Create a fine-grained GitHub PAT scoped to `DorisYe/ai-quality-engineering-platform` with **Actions: Read-only**. Do not grant Write.
+2. Stop the QA Portal, fetch the latest M6.1 branch and in the project root run:
+
+```powershell
+git pull origin feature/m6-1-ci-test-results
+
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\github-credential.ps1 -Action save
+```
+
+3. When prompted, paste the PAT. Input is masked and the token is saved in **Windows Credential Manager**, not in the repo.
+4. Start QA Portal as usual:
+
+```powershell
+npm.cmd run portal
+```
+
+Future Portal starts on the **same Windows account** require only `npm.cmd run portal`. You do not need to repeat the save command unless you replace or renew the token.
+
+### Replace or remove token
+
+Re-run the same `-Action save` command to replace the stored token. To remove it:
+
+```powershell
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\github-credential.ps1 -Action delete
+```
+
+If a previous PowerShell session still has `GITHUB_TOKEN` configured, it takes priority. Clear it for this session before starting the Portal:
+
+```powershell
+Remove-Item Env:GITHUB_TOKEN -ErrorAction SilentlyContinue
+npm.cmd run portal
+```
+
+### Acceptance
+
+- [ ] Run `-Action save` on Windows and see the confirmation message (do not paste token or logs containing token into chat).
+- [ ] Start Portal in a **new** PowerShell session with no `GITHUB_TOKEN` variable.
+- [ ] CI Execution History loads via stored credential; Refresh works; no secret appears in browser UI / API responses.
+- [ ] Stop and restart Portal in another new shell: no credential prompts and CI History still works.
+- [ ] Existing GitHub Actions CI green, including `tests/github-credential.test.cjs` and the static syntax gate.
+- [ ] Optional: test delete and replacement behavior with a new/rotated token.
+
+**Note:** This PowerShell/Credential Manager integration cannot be fully accepted on GitHub's Ubuntu runner. The above Windows acceptance must be confirmed locally.

@@ -8,6 +8,7 @@ on:
       - feature/m5-2-ci-artifacts
       - feature/m5-3-quality-gates
       - feature/m5-final-integration
+      - feature/m6-1-ci-test-results
   pull_request:
   workflow_dispatch:
     inputs:

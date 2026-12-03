@@ -32,6 +32,7 @@ jobs:
     env:
       CI: 'true'
       FORCE_COLOR: '0'
+      QA_RUN_JSON: ci-results/playwright.json
 
     steps:
       - name: Check out source
@@ -68,6 +69,26 @@ jobs:
       - name: Controlled defect artifact validation (TC-006, expected FAIL)
         if: ${{ github.event_name == 'workflow_dispatch' && inputs.test_mode == 'controlled-defect' }}
         run: npx playwright test --grep "TC-006:"
+
+      # Generate compact QA-facing test data after Playwright, even if assertions fail.
+      # No report is produced if the pipeline stopped before Playwright.
+      - name: Prepare Playwright CI test case results
+        if: ${{ always() }}
+        run: |
+          if [ -f ci-results/playwright.json ]; then
+            node scripts/ci-test-summary.js ci-results/playwright.json ci-results/summary.json
+          else
+            echo "No Playwright JSON report; test cases may not have started."
+          fi
+
+      - name: Upload structured CI test case results
+        if: ${{ always() }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: ci-test-case-results
+          path: ci-results/summary.json
+          retention-days: 7
+          if-no-files-found: ignore
 
       # 'always()' preserves diagnostic files even if core regression fails.
       # Successful runs have an HTML report; failure artifacts may be absent.

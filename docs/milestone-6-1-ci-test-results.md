@@ -4,7 +4,7 @@
 
 Extend the existing QA Portal to show cloud CI execution information while keeping local execution history and M4 bug-review/evidence functionality unchanged. QA Portal is **not** a DevOps dashboard; only Playwright test execution status and links to evidence are relevant.
 
-## Implementation stage A — CI history and execution states (IMPLEMENTED, UNVERIFIED)
+## Implementation stage A — CI history and execution states (IMPLEMENTED, PRIMARY PATH VERIFIED)
 
 - Branch: `feature/m6-1-ci-test-results` (from accepted `main`).
 - Server-side GitHub Actions read-only adapter: `portal/ci-runs.js`.
@@ -46,7 +46,7 @@ If tracking the branch already, use `git switch feature/m6-1-ci-test-results` an
 - [ ] GitHub Run / Artifacts link opens the corresponding GitHub run page.
 - [ ] Existing local Run History, HTML report, Bug Draft and Human Review still work.
 
-## Stage B — per-Test Case results (IMPLEMENTED, ACCEPTANCE PENDING)
+## Stage B — per-Test Case results (IMPLEMENTED, CI ARTIFACT VERIFIED)
 
 GitHub Actions REST workflow/job metadata does **not** provide individual Playwright test case results. The M6.1 workflow now sets `QA_RUN_JSON=ci-results/playwright.json` for Playwright's existing conditional JSON Reporter, and the step `Prepare Playwright CI test case results` runs `scripts/ci-test-summary.js` to create `ci-results/summary.json`. GitHub Actions uploads that small file as artifact `ci-test-case-results`, with 7-day retention, on successful or failed Playwright runs when a report exists.
 
@@ -217,3 +217,25 @@ npm.cmd run portal
 
 These are owner-reported checks, not an independent reproduction on the user's Windows computer. No token value was requested, recorded, or committed. Optional credential deletion/rotation testing remains optional. The broader M6.1 feature acceptance (including all historical/negative-case UI checks) remains separate and should not be inferred solely from these five checks.
 
+
+## M6.1 Final CI evidence and handoff — 2026-12-03
+
+**GitHub workflow confirmation:** Core QA CI run [#57](https://github.com/DorisYe/ai-quality-engineering-platform/actions/runs/47200798985) on branch commit `ce1516c6dd5cc913e1646e1c9f93c576f1606552` completed **SUCCESS**.
+
+The GitHub Actions job records independently confirm:
+
+- Static syntax checks — **PASS**.
+- Node.js unit/integration tests — **PASS**.
+- Playwright core regression (TC-001–TC-005) — **PASS**.
+- Prepare Playwright CI test case results — **PASS**.
+- Upload structured CI test case results — **PASS**.
+- Upload Playwright HTML Report — **PASS**.
+- Expected-failure TC-006 step — **SKIPPED** in normal core CI mode, as designed.
+
+The artifact listing includes **`ci-test-case-results`** (artifact ID `15772133044`) and **`playwright-html-report`** (artifact ID `15772287763`), both unexpired as checked on 2026-12-03.
+
+**User-confirmed:** Windows Credential Manager setup, repeat Portal startup without token re-entry, CI history/refresh, and availability of Test Case Results all passed on the user's machine.
+
+**Boundaries of this verification:** The Actions job and artifact listings validate workflow behavior, but do not independently establish the contents of every per-case JSON row in the browser. Pre-Playwright negative UI states, prior-run artifact expiration and controlled-defect browser display were not newly reproduced as part of this final check. They have documented handling and automated logic/tests, and remain optional regression scenarios rather than blocking the confirmed normal-path implementation. A full M6.1 acceptance should not be represented as independent browser testing of these cases.
+
+**Handoff status: READY FOR PR REVIEW / MERGE, subject to any outstanding owner visual checks.** The branch is ahead of main; avoid starting M6.2 changes on this branch.

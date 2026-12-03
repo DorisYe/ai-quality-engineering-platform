@@ -149,7 +149,7 @@ GitHub headers are inspected by the **backend only**. Errors do not expose raw t
 
 ## Persistent Windows Credential Manager integration — December 2026
 
-**Implemented on feature branch; awaiting Windows runtime verification.**
+**Status: ACCEPTED — owner-confirmed Windows runtime verification (2026-12-03).**
 
 The Portal automatically checks for GitHub API credentials in the following order:
 
@@ -204,3 +204,16 @@ npm.cmd run portal
 - [ ] Optional: test delete and replacement behavior with a new/rotated token.
 
 **Note:** This PowerShell/Credential Manager integration cannot be fully accepted on GitHub's Ubuntu runner. The above Windows acceptance must be confirmed locally.
+
+## Credential Manager acceptance record — 2026-12-03
+
+**ACCEPTED (owner-confirmed).** The project owner confirmed that all five requested Credential Manager acceptance steps passed:
+
+- The GitHub Actions read-only token was saved successfully to Windows Credential Manager.
+- QA Portal launched in a newly opened PowerShell session without manually supplying `GITHUB_TOKEN`.
+- CI Execution History loaded and Refresh CI / available Test Case Results worked.
+- Starting Portal again did not require entering the token.
+- The latest GitHub Actions Core QA CI was green.
+
+These are owner-reported checks, not an independent reproduction on the user's Windows computer. No token value was requested, recorded, or committed. Optional credential deletion/rotation testing remains optional. The broader M6.1 feature acceptance (including all historical/negative-case UI checks) remains separate and should not be inferred solely from these five checks.
+

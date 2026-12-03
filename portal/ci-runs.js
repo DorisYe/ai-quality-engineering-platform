@@ -10,6 +10,34 @@ const GH_ROOT = 'https://github.com/' + OWNER + '/' + REPO;
 
 function configured() { return Boolean(process.env.GITHUB_TOKEN); }
 
+function githubApiError(response) {
+  // GitHub uses 403 for both permission problems and rate limits.
+  const remaining=response.headers?.get?.('x-ratelimit-remaining');
+  const resetRaw=Number(response.headers?.get?.('x-ratelimit-reset'));
+  const retryRaw=Number(response.headers?.get?.('retry-after'));
+  const rateLimited=response.status===429 || (response.status===403 &&
+    (remaining==='0' || (Number.isFinite(retryRaw)&&retryRaw>0)));
+  let code, message;
+  if(rateLimited){
+    code='RATE_LIMITED';
+    let retryAt=null;
+    if(Number.isFinite(retryRaw)&&retryRaw>0)retryAt=new Date(Date.now()+retryRaw*1000);
+    else if(Number.isFinite(resetRaw)&&resetRaw>0)retryAt=new Date(resetRaw*1000);
+    const when=retryAt && Number.isFinite(retryAt.getTime()) ? ' Try again after '+retryAt.toLocaleString('en-CA',{timeZone:'America/Toronto'})+' (Toronto time).' : ' Try again later.';
+    message='GitHub API rate limit exceeded.'+when;
+  }else if(response.status===401){
+    code='UNAUTHORIZED';message='GitHub authentication failed. Check your read-only token or remove the invalid token.';
+  }else if(response.status===403){
+    code='ACCESS_DENIED';message='GitHub API access denied. Check the token repository and Actions Read permissions.';
+  }else if(response.status===404){
+    code='NOT_FOUND';message='GitHub workflow or resource not found. Check repository access and workflow name.';
+  }else{
+    code='GITHUB_UNAVAILABLE';message='GitHub API unavailable (HTTP '+response.status+').';
+  }
+  const error=new Error(message);error.code=code;error.httpStatus=response.status;
+  return error;
+}
+
 async function github(path, fetchFn = fetch) {
   // Public repositories can be read without a token. Optional authentication raises API rate limits.
   const headers = {
@@ -21,14 +49,8 @@ async function github(path, fetchFn = fetch) {
     headers,
     signal: AbortSignal.timeout(12000)
   });
-  if (!response.ok) {
-    const err = new Error(
-      response.status === 401 || response.status === 403 ? 'GitHub API access denied or rate limited. For public repositories, try again later or configure an optional read-only token.' :
-      response.status === 404 ? 'CI workflow not found or token lacks access.' :
-      'GitHub API unavailable (HTTP ' + response.status + ').'
-    );
-    err.code = 'GITHUB_ERROR'; throw err;
-  }
+  if (!response.ok) throw githubApiError(response);
+
   return response.json();
 }
 
@@ -104,4 +126,4 @@ async function testResults(id, fetchFn=fetch){
   catch(_error){return {available:false,reason:'CI test result data could not be read.'};}
 }
 
-module.exports = {configured, listRuns, detail, testResults, summarizeRun, summarizeTestExecution};
+module.exports = {configured, githubApiError, listRuns, detail, testResults, summarizeRun, summarizeTestExecution};

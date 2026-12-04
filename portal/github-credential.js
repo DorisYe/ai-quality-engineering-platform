@@ -5,6 +5,7 @@ const { execFileSync } = require('node:child_process');
 
 let cachedToken;
 let cachedDispatchToken;
+let cachedScheduleToken;
 function loadWindowsCredential(scope = 'ReadOnly') {
   const script = path.resolve(__dirname, '../scripts/github-credential.ps1');
   try {
@@ -42,4 +43,13 @@ function getGitHubDispatchToken(options = {}) {
   return cachedDispatchToken;
 }
 
-module.exports = { getGitHubToken, getGitHubDispatchToken };
+function getGitHubScheduleToken(options = {}) {
+  const env = options.env || process.env;
+  if (env.GITHUB_SCHEDULE_TOKEN) return env.GITHUB_SCHEDULE_TOKEN;
+  const platform = options.platform || process.platform;
+  if (platform !== 'win32') return null;
+  if (options.loader) return options.loader('Schedule');
+  if (cachedScheduleToken === undefined) cachedScheduleToken = loadWindowsCredential('Schedule');
+  return cachedScheduleToken;
+}
+module.exports = { getGitHubToken, getGitHubDispatchToken, getGitHubScheduleToken };

@@ -10,6 +10,7 @@ on:
       - feature/m5-final-integration
       - feature/m6-1-ci-test-results
       - feature/m6-2-manual-ci-execution
+      - feature/m6-3-recurring-cloud-schedule
   pull_request:
   workflow_dispatch:
     inputs:

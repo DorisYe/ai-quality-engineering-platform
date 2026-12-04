@@ -44,7 +44,7 @@ a{color:#386ab5}a:hover{text-decoration:underline}
 .review-form{border-top:1px solid #e7edf5;margin-top:16px;padding-top:14px;display:grid;gap:12px}.review-form label{font-size:12px;color:#52647f;font-weight:650;display:grid;gap:5px}.review-form input,.review-form textarea,.review-form select{width:100%;font:inherit;font-size:12px;line-height:1.5;border:1px solid #cfd9e8;border-radius:8px;padding:10px;background:#fff;color:#22354d}.review-form textarea{resize:vertical;min-height:66px}.review-form .triage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.review-actions{display:flex;gap:8px;flex-wrap:wrap}.review-actions button{padding:10px 13px;border-radius:8px;border:1px solid #cfd9e8;background:#fff;color:#365a91;font-size:12px;font-weight:650}.review-actions button.primary{background:#4776d0;color:#fff;border-color:#4776d0}.review-actions button:disabled{opacity:.45;cursor:not-allowed}.review-feedback{font-size:12px;line-height:1.6;color:#52647f}.review-feedback.error{color:#a33c3c}.review-feedback.success{color:#237953}.review-tag{color:#6c7c92;font-size:11px;margin:0}.review-disclaimer{background:#f7f9fd;border-radius:8px;color:#6b7c93;padding:10px;font-size:11px;line-height:1.6}
 @media(max-width:670px){.review-form .triage-grid{grid-template-columns:1fr}}
 .demo-banner{margin-bottom:20px;border:1px solid #eed8aa;background:#fff8e8;color:#78561b;padding:13px 16px;border-radius:12px;font-size:12px;line-height:1.6}.demo-banner strong{display:block;font-size:13px;margin-bottom:3px}
-.portal-tabs{display:flex;gap:6px;border-bottom:1px solid #dce5f1;margin-bottom:20px;overflow-x:auto}.portal-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;color:#586b84;padding:12px 18px;font-size:13px;font-weight:650;white-space:nowrap}.portal-tabs button[aria-selected="true"]{color:#3067bc;border-bottom-color:#4776d0;background:#eaf1ff}.tab-panel[hidden]{display:none!important}.tab-panel>.panel:first-child{margin-top:0}.selection-toolbar{gap:12px;align-items:center}.selection-toolbar label{align-items:center;font-size:13px}.selection-toolbar input[type="checkbox"]{margin:0;flex-shrink:0}.selection-toolbar select{font-size:13px;line-height:1.4;height:36px;padding:0 10px;border:1px solid #cfd9e8;border-radius:8px;background:#fff;color:#23354d;max-width:100%}.selection-toolbar .run{height:36px;margin:0;padding:0 14px;font-size:13px;border-radius:8px}.selected-cases{border:1px solid #e4eaf2;border-radius:12px;padding:15px;margin:12px 0 16px}.selected-cases h3{margin:0}.selected-cases ul{list-style:none;margin:8px 0;padding:0}.selected-cases li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f5;font-size:13px}.selected-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary-action{border:1px solid #cfd9e8;border-radius:8px;padding:8px 12px;background:#fff;color:#365a91;font-size:12px;font-weight:600}.secondary-action:hover:not(:disabled){background:#eaf1ff}.secondary-action:disabled{opacity:.45;cursor:not-allowed}.muted.success{color:#237953}.muted.error{color:#a33c3c}
+.portal-tabs{display:flex;gap:6px;border-bottom:1px solid #dce5f1;margin-bottom:20px;overflow-x:auto}.portal-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;color:#586b84;padding:12px 18px;font-size:13px;font-weight:650;white-space:nowrap}.portal-tabs button[aria-selected="true"]{color:#3067bc;border-bottom-color:#4776d0;background:#eaf1ff}.tab-panel[hidden]{display:none!important}.tab-panel>.panel:first-child{margin-top:0}.selection-toolbar{gap:12px;align-items:center}.selection-toolbar label{align-items:center;font-size:13px}.selection-toolbar input[type="checkbox"]{margin:0;flex-shrink:0}.selection-toolbar select{font-size:13px;line-height:1.4;height:36px;padding:0 10px;border:1px solid #cfd9e8;border-radius:8px;background:#fff;color:#23354d;max-width:100%}.selection-toolbar .run{height:36px;margin:0;padding:0 14px;font-size:13px;border-radius:8px}.selected-cases{border:1px solid #e4eaf2;border-radius:12px;padding:15px;margin:12px 0 16px}.selected-cases h3{margin:0}.selected-cases ul{list-style:none;margin:8px 0;padding:0}.selected-cases li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f5;font-size:13px}.selected-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary-action{border:1px solid #cfd9e8;border-radius:8px;padding:8px 12px;background:#fff;color:#365a91;font-size:12px;font-weight:600}.secondary-action:hover:not(:disabled){background:#eaf1ff}.secondary-action:disabled{opacity:.45;cursor:not-allowed}.muted.success{color:#237953}.muted.error{color:#a33c3c}.muted.warning{color:#936327}
 </style></head><body>
 <div class="app-shell">
 <aside class="sidebar" aria-label="Main navigation">
@@ -103,7 +103,7 @@ a{color:#386ab5}a:hover{text-decoration:underline}
       <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
     </select></label>
     <label>Hour <select id="schedule-hour" aria-label="Toronto hour"></select></label>
-    <button id="schedule-save" class="run" type="button">Save Schedule</button>
+    <button id="schedule-save" class="run" type="button" disabled>Save Schedule</button>
   </div>
   <p id="schedule-feedback" class="muted" role="status" aria-live="polite">Loading schedule...</p>
 </section>
@@ -469,6 +469,8 @@ const tabs=Array.from(document.querySelectorAll('[role="tab"]'));
 function activateTab(name,focus=false){
   const active=tabs.find(tab=>tab.dataset.tab===name);
   if(!active)return;
+  const leavingCI=tabs.some(tab=>tab.dataset.tab==='ci'&&tab.getAttribute('aria-selected')==='true')&&name!=='ci';
+  if(leavingCI)discardScheduleChanges();
   for(const tab of tabs){
     const visible=tab===active;
     tab.setAttribute('aria-selected',String(visible));tab.tabIndex=visible?0:-1;
@@ -610,6 +612,8 @@ const scheduleWeekdayWrapper=document.getElementById('schedule-weekday-wrapper')
 const scheduleHour=document.getElementById('schedule-hour');
 const scheduleFeedback=document.getElementById('schedule-feedback');
 const scheduleSave=document.getElementById('schedule-save');
+let savedSchedule=null,scheduleBusy=true,scheduleConfigured=false;
+const scheduleInputs=[scheduleEnabled,scheduleFrequency,scheduleWeekday,scheduleHour];
 function scheduleMessage(message,state=''){scheduleFeedback.textContent=message;scheduleFeedback.className='muted'+(state?' '+state:'');}
 for(let h=0;h<24;h++){
   const option=document.createElement('option');option.value=String(h);
@@ -619,40 +623,73 @@ for(let h=0;h<24;h++){
 function scheduleFields(){
   scheduleWeekdayWrapper.hidden=scheduleFrequency.value!=='weekly';
 }
-scheduleFrequency.addEventListener('change',scheduleFields);
+function readSchedule(){
+  return {enabled:scheduleEnabled.checked,frequency:scheduleFrequency.value,
+    hour:Number(scheduleHour.value),weekday:scheduleFrequency.value==='weekly'?Number(scheduleWeekday.value):null,
+    timezone:'America/Toronto'};
+}
+function applySchedule(config){
+  scheduleEnabled.checked=config.enabled;
+  scheduleFrequency.value=config.frequency;
+  scheduleHour.value=String(config.hour);
+  scheduleWeekday.value=String(config.weekday===null?1:config.weekday);
+  scheduleFields();
+}
+function scheduleDirty(){
+  if(!savedSchedule)return false;
+  const current=readSchedule();
+  return Object.keys(current).some(key=>current[key]!==savedSchedule[key]);
+}
+function syncScheduleControls(){
+  for(const input of scheduleInputs)input.disabled=scheduleBusy||!savedSchedule;
+  scheduleSave.disabled=scheduleBusy||!savedSchedule||!scheduleDirty();
+}
+function showSavedSchedule(){
+  scheduleMessage(scheduleConfigured?
+    '✓ Saved configuration · '+(savedSchedule.enabled?'Enabled.':'Disabled.'):
+    'No schedule saved yet. Recurring execution is disabled by default.',scheduleConfigured?'success':'');
+}
+function discardScheduleChanges(){
+  if(scheduleBusy||!savedSchedule)return;
+  applySchedule(savedSchedule);
+  syncScheduleControls();
+  showSavedSchedule();
+}
+for(const input of scheduleInputs)input.addEventListener('change',()=>{
+  scheduleFields();syncScheduleControls();
+  if(scheduleDirty())scheduleMessage('Unsaved changes','warning');
+  else showSavedSchedule();
+});
 async function loadSchedule(){
+  scheduleBusy=true;syncScheduleControls();
   try{
     const response=await fetch('/api/ci/schedule',{cache:'no-store'});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Schedule unavailable');
-    const config=data.schedule;
-    scheduleEnabled.checked=config.enabled;
-    scheduleFrequency.value=config.frequency;
-    scheduleHour.value=String(config.hour);
-    scheduleWeekday.value=String(config.weekday===null?1:config.weekday);
-    scheduleFields();
-    scheduleFeedback.textContent=data.configured?
-      'Saved schedule loaded. '+(config.enabled?'Enabled.':'Disabled.'):
-      'No schedule saved yet. Recurring execution is disabled by default.';
+    savedSchedule={...data.schedule};scheduleConfigured=Boolean(data.configured);
+    applySchedule(savedSchedule);showSavedSchedule();
   }catch(error){scheduleMessage('Unable to load schedule: '+error.message,'error');}
+  finally{scheduleBusy=false;syncScheduleControls();}
 }
 scheduleSave.addEventListener('click',async()=>{
-  const config={enabled:scheduleEnabled.checked,frequency:scheduleFrequency.value,
-    hour:Number(scheduleHour.value),
-    weekday:scheduleFrequency.value==='weekly'?Number(scheduleWeekday.value):null,
-    timezone:'America/Toronto'};
+  if(scheduleBusy||!scheduleDirty())return;
+  const config=readSchedule();
   if(!window.confirm((config.enabled?'Enable':'Disable')+' recurring cloud execution with these settings?'))return;
-  scheduleSave.disabled=true;scheduleMessage('Saving recurring schedule...');
+  scheduleBusy=true;syncScheduleControls();scheduleMessage('Saving recurring schedule...');
   try{
     const response=await fetch('/api/ci/schedule',{
       method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Unable to save schedule');
+    savedSchedule={...config};scheduleConfigured=true;applySchedule(savedSchedule);
     scheduleMessage(config.enabled?
       '✓ Schedule saved: '+config.frequency+' at '+String(config.hour).padStart(2,'0')+':00 Toronto time. GitHub runs are best-effort.':
       '✓ Recurring cloud execution disabled. Existing CI runs are not affected.','success');
-  }catch(error){scheduleMessage('Schedule not saved: '+error.message,'error');}
-  finally{scheduleSave.disabled=false;}
+  }catch(error){
+    if(document.getElementById('ci-panel').hidden&&savedSchedule)applySchedule(savedSchedule);
+    scheduleMessage('Schedule not saved: '+error.message,'error');
+  }
+  finally{scheduleBusy=false;syncScheduleControls();}
 });
 loadSchedule();
 

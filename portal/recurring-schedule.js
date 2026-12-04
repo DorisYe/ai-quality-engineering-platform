@@ -1,7 +1,7 @@
 'use strict';
 
 // Pure validation and clock matching shared by the Portal API and GitHub runner.
-// One cloud schedule per repository. The hourly scheduler checks at minute 13 UTC.
+// One cloud schedule per repository. The hourly scheduler checks at minute 00 UTC.
 const TIMEZONE='America/Toronto';
 const FREQUENCIES=['daily','weekdays','weekly'];
 const WEEKDAYS=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];

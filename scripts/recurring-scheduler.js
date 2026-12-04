@@ -1,6 +1,6 @@
 'use strict';
 // GitHub Actions scheduled runner. Reads validated schedule via env, never logs secrets.
-// Due means local hour matches. The cron trigger is hourly at minute 13 UTC and
+// Due means local hour matches. The cron trigger is hourly at minute 00 UTC and
 // may be delayed or skipped by GitHub; execution time is best-effort.
 const {scheduleDue}=require('../portal/recurring-schedule');
 

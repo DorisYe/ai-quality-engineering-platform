@@ -10,14 +10,14 @@ Configure a single recurring cloud Core QA regression schedule from the local QA
 - Portal: **Recurring Cloud Schedule** section with Enabled toggle, Daily / Weekdays / Weekly, Toronto local hour (00:00–23:00), and weekly day selection. Confirmation before saving. Disabled by default.
 - Persistent configuration: GitHub repository variable `QA_RECURRING_SCHEDULE`. Only one recurring schedule per repository in M6.3.
 - Portal API: `GET /api/ci/schedule` and `PUT /api/ci/schedule`. Input is strongly validated and only GitHub's fixed QA schedule variable is writable from this endpoint; it cannot change arbitrary repository variables.
-- GitHub Actions workflow: `.github/workflows/recurring-cloud-tests.yml` checks once per hour (`13 * * * *`). At the matching Toronto-local hour and day, it uses the workflow's own `GITHUB_TOKEN` (`actions: write`) to request `core-qa-ci.yml` on `main` with `test_mode=core`. The real Playwright suite runs in **Core QA CI**, not inside the lightweight scheduler.
+- GitHub Actions workflow: `.github/workflows/recurring-cloud-tests.yml` checks once per hour (`0 * * * *`). At the matching Toronto-local hour and day, it uses the workflow's own `GITHUB_TOKEN` (`actions: write`) to request `core-qa-ci.yml` on `main` with `test_mode=core`. The real Playwright suite runs in **Core QA CI**, not inside the lightweight scheduler.
 - Original manual Cloud Execution, Local Execution History, M4 Bug Review, and CI result artifacts remain unchanged.
 - A separate token scoped to Repository **Variables: Read and Write** allows only schedule configuration from the Portal. It is not the M6.1 read-only token or M6.2 Actions Write dispatch token.
 - No scheduler is activated until this workflow is merged into default `main`. Without a repository variable or when `enabled:false`, it does not dispatch the core suite.
 
 ### Execution timing caveats
 
-GitHub's scheduled workflows are **best effort**: start times can be delayed or some scheduled events can be skipped. The scheduler is configured for minute **13 UTC** each hour to avoid the busiest on-the-hour period. The Portal's `HH:00 America/Toronto` hour means the recurring check normally happens around **HH:13** local time, plus GitHub scheduling/queue delay — it is **not an exact HH:00 execution**. If the scheduler is delayed beyond the intended local hour, the run may be missed. The code uses `America/Toronto` via `Intl.DateTimeFormat` to handle Eastern Daylight/Summer Time changes without changing the saved hour. There is no guaranteed delivery or catch-up mechanism in M6.3.
+GitHub's scheduled workflows are **best effort**: start times can be delayed or some scheduled events can be skipped. The scheduler is configured for minute **00 UTC** each hour, aligning its nominal check with the Portal's `HH:00 America/Toronto` setting. GitHub scheduling/queue delay still applies. On-the-hour scheduling may increase delay or skipped events because of platform load; there is no exact-time guarantee. If the scheduler is delayed beyond the intended local hour, the run may be missed. The code uses `America/Toronto` via `Intl.DateTimeFormat` to handle Eastern Daylight/Summer Time changes without changing the saved hour. There is no guaranteed delivery or catch-up mechanism in M6.3.
 
 The scheduler workflow uses GitHub Actions `concurrency` to serialize active scheduler jobs. Its single hourly cron limits ordinary duplicate submissions, but it is not a permanent cross-workflow distributed lock. A manual run and scheduled run can overlap. Do not interpret the scheduler's green status as a passed Playwright run; check the separately triggered **Core QA CI** run in Portal.
 
@@ -52,7 +52,7 @@ To replace/clear the scheduling PAT, use the same credential helper with `-Scope
 - [ ] Verify the actual scheduled run on GitHub rather than assuming it occurred from the Portal save confirmation.
 - [ ] Local Run Selected/Run All, Bug Draft, Human Review and M6.2 manual cloud trigger still work.
 
-**Status:** Implemented on feature branch. User-reported Windows pre-merge acceptance passed; Push CI #74 succeeded on a830526. Pull request CI and post-merge scheduled execution remain pending. Keep the schedule disabled until merge and controlled end-to-end verification.
+**Status:** Original implementation merged via PR #10 (286c28d); CI #74–77 passed. On-hour timing adjustment pending validation. Actual scheduled execution remains pending. Keep the schedule disabled until the timing adjustment is merged and controlled end-to-end verification begins.
 
 ## M6 Question Bank
 
@@ -66,3 +66,7 @@ M6.3 key conceptual questions (GitHub scheduler vs local Task Scheduler, DST beh
 - GitHub Push Core QA CI #74: success (a83052684d70ef4f0a65f4860742498ea9f5c816).
 - Not independently confirmed in the user acceptance report: negative PAT/invalid-input manual cases, exact new unit-test counts, and actual scheduled dispatch. These are not marked as verified here.
 - M6.3 questions will be reviewed together with M6.4 in the M6 Final Question Bank.
+
+## On-hour timing adjustment
+
+User approved replacing the deliberate 13-minute offset with `0 * * * *`. Preserve hourly frequency, existing configuration, credentials, and dispatch logic. Verify CI, Portal timing notice, and actual post-merge automatic dispatch at the selected local hour; record actual timing without treating exact-minute execution as a requirement. Disable the schedule after the controlled test.

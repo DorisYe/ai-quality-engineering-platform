@@ -4,6 +4,8 @@ on:
   schedule:
     # Hourly check. GitHub Actions schedules are best-effort and can be delayed.
     - cron: '0 * * * *'
+  # Manual troubleshooting uses the same schedule matching logic.
+  workflow_dispatch:
 permissions:
   actions: write
   contents: read

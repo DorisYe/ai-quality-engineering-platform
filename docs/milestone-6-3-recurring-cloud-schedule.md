@@ -52,8 +52,17 @@ To replace/clear the scheduling PAT, use the same credential helper with `-Scope
 - [ ] Verify the actual scheduled run on GitHub rather than assuming it occurred from the Portal save confirmation.
 - [ ] Local Run Selected/Run All, Bug Draft, Human Review and M6.2 manual cloud trigger still work.
 
-**Status:** Implemented on feature branch, CI and Windows acceptance pending. Do not merge or enable until verification is complete.
+**Status:** Implemented on feature branch. User-reported Windows pre-merge acceptance passed; Push CI #74 succeeded on a830526. Pull request CI and post-merge scheduled execution remain pending. Keep the schedule disabled until merge and controlled end-to-end verification.
 
 ## M6 Question Bank
 
 M6.3 key conceptual questions (GitHub scheduler vs local Task Scheduler, DST behavior, scheduled vs manual CI, credentials and best-effort timing) should be added to `docs/milestone-6-questions.md` for final M6 review.
+
+## Pre-merge acceptance record — 2026-12-03
+
+- User confirmed branch setup, schedule PAT configuration, and Step 4 (6/6): Portal startup, schedule controls, disabled Daily 09:00 save, no permission error, and refresh persistence.
+- Step 5 (5/5): GitHub variable exists and matches Portal; Weekdays and Weekly round-trip; Portal restart persistence.
+- Step 6 (9/9): static checks, unit/integration, core Playwright 5/5, Local Run Selected, Local Run All (TC-006 expected failure), Bug Draft/Human Review, manual cloud trigger, CI Execution History, disabled schedule.
+- GitHub Push Core QA CI #74: success (a83052684d70ef4f0a65f4860742498ea9f5c816).
+- Not independently confirmed in the user acceptance report: negative PAT/invalid-input manual cases, exact new unit-test counts, and actual scheduled dispatch. These are not marked as verified here.
+- M6.3 questions will be reviewed together with M6.4 in the M6 Final Question Bank.

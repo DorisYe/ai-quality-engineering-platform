@@ -28,7 +28,8 @@ The scheduler workflow uses GitHub Actions `concurrency` to serialize active sch
 
 ```powershell
 git fetch origin
-git switch --track origin/feature/m6-3-recurring-cloud-schedule
+git switch main
+git pull origin main
 
 powershell.exe -NoProfile -ExecutionPolicy Bypass -File .\scripts\github-credential.ps1 -Action save -Scope Schedule
 npm.cmd run portal
@@ -41,18 +42,18 @@ To replace/clear the scheduling PAT, use the same credential helper with `-Scope
 
 ## Acceptance
 
-- [ ] `Core QA CI` on M6.3 feature branch passes Static, Unit/Integration and Playwright core.
+- [x] `Core QA CI` on M6.3 feature branch passes Static, Unit/Integration and Playwright core.
 - [ ] New `tests/recurring-schedule.test.cjs` passes: Daily, Weekdays, Weekly, Toronto DST, invalid config, disabled config, GitHub variable creation/edit.
 - [ ] Without the Schedule PAT, saving returns a clear configuration error; existing M6.1/M6.2 tokens still work independently.
-- [ ] Save disabled schedule: it loads back from GitHub after Portal/browser restart.
+- [x] Save disabled schedule: it loads back from GitHub after Portal/browser restart.
 - [ ] Modify to Daily, Weekdays or Weekly: all input values round-trip accurately; invalid inputs are rejected backend-side.
-- [ ] Disable schedule and confirm no intentional scheduled Core Tests are dispatched from the scheduler.
+- [ ] Disable schedule and confirm no intentional scheduled Core Tests are dispatched from the scheduler. Disabled setting saved by user; subsequent automatic no-dispatch not independently observed.
 - [ ] After PR merge to `main`, enable a matching hour near the next scheduled GitHub check for controlled end-to-end verification; the scheduler starts a normal **workflow_dispatch** Core QA CI run.
 - [ ] CI Execution History reflects that Core QA CI run and its individual TC-001–TC-005 Results/Artifacts.
 - [ ] Verify the actual scheduled run on GitHub rather than assuming it occurred from the Portal save confirmation.
-- [ ] Local Run Selected/Run All, Bug Draft, Human Review and M6.2 manual cloud trigger still work.
+- [x] Local Run Selected/Run All, Bug Draft, Human Review and M6.2 manual cloud trigger still work.
 
-**Status:** Original implementation merged via PR #10 (286c28d); CI #74–77 passed. On-hour timing adjustment pending validation. Actual scheduled execution remains pending. Keep the schedule disabled until the timing adjustment is merged and controlled end-to-end verification begins.
+**Final status (2026-12-06): Functionally complete with known limitations.** PR #10 and on-hour adjustment PR #11 merged; manual scheduler dispatch verified; automatic cron events observed, but automatic end-to-end dispatch not validated. User accepted deferral; schedule disabled.
 
 ## M6 Question Bank
 
@@ -65,8 +66,18 @@ M6.3 key conceptual questions (GitHub scheduler vs local Task Scheduler, DST beh
 - Step 6 (9/9): static checks, unit/integration, core Playwright 5/5, Local Run Selected, Local Run All (TC-006 expected failure), Bug Draft/Human Review, manual cloud trigger, CI Execution History, disabled schedule.
 - GitHub Push Core QA CI #74: success (a83052684d70ef4f0a65f4860742498ea9f5c816).
 - Not independently confirmed in the user acceptance report: negative PAT/invalid-input manual cases, exact new unit-test counts, and actual scheduled dispatch. These are not marked as verified here.
-- M6.3 questions will be reviewed together with M6.4 in the M6 Final Question Bank.
+- M6 final review completed; one-time scheduling moved to M10.1.
 
 ## On-hour timing adjustment
 
 User approved replacing the deliberate 13-minute offset with `0 * * * *`. Preserve hourly frequency, existing configuration, credentials, and dispatch logic. Verify CI, Portal timing notice, and actual post-merge automatic dispatch at the selected local hour; record actual timing without treating exact-minute execution as a requirement. Disable the schedule after the controlled test.
+
+## Final investigation and acceptance — 2026-12-06
+
+- PR #11 on-hour adjustment: user 5/5 PASS; main CI #79 success.
+- PR #13 added manual scheduler trigger. Scheduler #1 dispatched Core QA CI #84 successfully; all core quality gates passed.
+- PR #14 temporarily added a five-minute independent diagnostic. Eight diagnostic and seven recurring scheduler automatic runs observed on commit f6fec01. Recurring checks occurred at Toronto times Dec 4 08:45, 16:55, 22:31; Dec 5 08:10, 16:50, 22:08; Dec 6 08:11. All seven read enabled Daily 23:00 correctly and skipped dispatch because the hour did not match. No matching automatic dispatch was observed in the queried runs. Exact GitHub-side root cause remains unknown.
+- User subsequently tried Daily 16:00; no successful automatic end-to-end run was confirmed. User explicitly deferred further infrastructure investigation. Do not classify scheduled end-to-end execution as PASS.
+- PR #12 Portal UI acceptance: 16/16 navigation and styling, 9/9 schedule state management, 5/5 final regression (30/30 total); PR CI #81 and main CI #87 passed. Save failure scenario deferred to M9 API-mocked testing.
+- User disabled acceptance schedule. PR #15 removed temporary diagnostic only; CI #88 and main CI #89 passed. Manual scheduler trigger retained. Local main synchronized to e40d885; 17 merged local and 20 merged remote feature branches removed. Unmerged and validation branches retained.
+- Remaining limitations: best-effort cron, no catch-up, no persistent deduplication, possible manual/scheduled overlap and DST edge cases. Scheduling reliability optimization deferred to M10 enhancement backlog; no commitment to implementation.

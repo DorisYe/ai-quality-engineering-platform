@@ -35,16 +35,16 @@ If tracking the branch already, use `git switch feature/m6-1-ci-test-results` an
 
 ## Acceptance stage A
 
-- [ ] Local `check:static` PASS.
-- [ ] Local `test:unit-integration` PASS; new `ci-runs.test.cjs` included.
-- [ ] Local `test:core` PASS, TC-001–TC-005.
-- [ ] New branch's GitHub Actions three quality gates PASS.
-- [ ] With no token and repository public, CI section loads GitHub Actions history and Local Runs continues working.
-- [ ] CI section lists correct GitHub run number, branch, trigger and status; rate-limit/API errors are safe and understandable.
-- [ ] Select an actual green CI run: Playwright PASSED appears.
-- [ ] Select an earlier static-check negative failure: Playwright NOT RUN appears, with failed prerequisite named.
-- [ ] GitHub Run / Artifacts link opens the corresponding GitHub run page.
-- [ ] Existing local Run History, HTML report, Bug Draft and Human Review still work.
+- [ ] Local `check:static` PASS. — **CI-first**
+- [ ] Local `test:unit-integration` PASS; new `ci-runs.test.cjs` included. — **CI-first**
+- [ ] Local `test:core` PASS, TC-001–TC-005. — **CI-first**
+- [x] New branch's GitHub Actions three quality gates PASS.
+- [ ] With no token and repository public, CI section loads GitHub Actions history and Local Runs continues working. — **Partial: anonymous history observed; local regression later confirmed**
+- [ ] CI section lists correct GitHub run number, branch, trigger and status; rate-limit/API errors are safe and understandable. — **Partial: history visible; individual error cases not manually verified**
+- [x] Select an actual green CI run: Playwright PASSED appears.
+- [ ] Select an earlier static-check negative failure: Playwright NOT RUN appears, with failed prerequisite named. — **Not verified**
+- [ ] GitHub Run / Artifacts link opens the corresponding GitHub run page. — **Not verified**
+- [ ] Existing local Run History, HTML report, Bug Draft and Human Review still work. — **Partial: later local history and bug review regression passed; HTML link not separately reconfirmed**
 
 ## Stage B — per-Test Case results (IMPLEMENTED, CI ARTIFACT VERIFIED)
 
@@ -56,24 +56,24 @@ The QA Portal API `GET /api/ci/runs/:id/test-results` fetches that artifact on d
 
 ### M6.1-B acceptance checklist
 
-- [ ] `npm.cmd run check:static` PASS, including `portal/ci-results.js` and `scripts/ci-test-summary.js`.
-- [ ] `npm.cmd run test:unit-integration` PASS; `tests/ci-test-results.test.cjs` validates status mapping, ZIP decoding and error cases.
-- [ ] `npm.cmd run test:core` PASS (TC-001–TC-005, port 3100 free).
-- [ ] GitHub Actions `Core QA CI` on `feature/m6-1-ci-test-results` is green and uploads artifact `ci-test-case-results`.
-- [ ] In QA Portal CI Execution History, expand the **newest green** branch run; see accurate total and individual TC-001–TC-005 PASS statuses and durations.
-- [ ] Expand an older run without `ci-test-case-results` and verify a clear unavailable message rather than invented case outcomes.
-- [ ] Inspect a known pre-Playwright Static Gate negative run; its Playwright status is `NOT RUN`, without false test counts.
-- [ ] Verify CI report/artifact links work, and previous Local Execution History, Bug Draft, Human Review and Evidence continue functioning.
-- [ ] Optional controlled-defect CI run: verify TC-006 FAILED with short failure reason and its GitHub failure artifacts when intentionally dispatched.
-- [ ] Verify a missing/expired artifact or GitHub API rate limit results in a user-friendly message. Do not disclose tokens or raw repository credentials.
+- [ ] `npm.cmd run check:static` PASS, including `portal/ci-results.js` and `scripts/ci-test-summary.js`. — **CI-first**
+- [ ] `npm.cmd run test:unit-integration` PASS; `tests/ci-test-results.test.cjs` validates status mapping, ZIP decoding and error cases. — **CI-first**
+- [ ] `npm.cmd run test:core` PASS (TC-001–TC-005, port 3100 free). — **CI-first**
+- [x] GitHub Actions `Core QA CI` on `feature/m6-1-ci-test-results` is green and uploads artifact `ci-test-case-results`.
+- [x] In QA Portal CI Execution History, expand the **newest green** branch run; see accurate total and individual TC-001–TC-005 PASS statuses and durations.
+- [ ] Expand an older run without `ci-test-case-results` and verify a clear unavailable message rather than invented case outcomes. — **Not verified**
+- [ ] Inspect a known pre-Playwright Static Gate negative run; its Playwright status is `NOT RUN`, without false test counts. — **Not verified**
+- [ ] Verify CI report/artifact links work, and previous Local Execution History, Bug Draft, Human Review and Evidence continue functioning. — **Partial: local workflows later passed; links not separately verified**
+- [ ] Optional controlled-defect CI run: verify TC-006 FAILED with short failure reason and its GitHub failure artifacts when intentionally dispatched. — **Optional, not verified**
+- [ ] Verify a missing/expired artifact or GitHub API rate limit results in a user-friendly message. Do not disclose tokens or raw repository credentials. — **Not verified**
 
-**Status: IMPLEMENTED ON FEATURE BRANCH; NOT YET ACCEPTED.**
+**Final status: ACCEPTED — primary path; see reconciliation below.**
 
 ## Roadmap
 
-M6.2 Manual GitHub Actions execution; M6.3 Recurring Schedule; M6.4 One-Time Schedule. M7 Release Quality Dashboard remains separate.
+M6.2 Manual GitHub Actions execution; M6.3 Recurring Schedule; One-Time Schedule deferred to M10.1. M7 Release Quality Dashboard remains separate.
 
-**Status: IN PROGRESS — stage A code committed but acceptance pending.**
+**Final status: CLOSED / ACCEPTED — PR #8 merged.**
 
 
 ## M6.1-A UI refinement — pending local acceptance
@@ -88,17 +88,17 @@ The following fixes have been committed to `portal/public/index.html`:
 
 ### UI acceptance checks
 
-- [ ] Scroll below the Test Execution panel on desktop; the left navigation stays visible.
-- [ ] Verify both Local / CI history headings and sidebar links target the correct sections.
-- [ ] Run a local test, click `Refresh Local`, and check status/history updates without affecting CI.
-- [ ] Scroll near the bottom of CI history; click `Refresh CI`; the viewport moves to the **latest CI record** at the top.
-- [ ] Verify CI entries are collapsed on first load and each expands/collapses on click.
-- [ ] Expand one entry, then another; only one CI detail should remain open.
-- [ ] Expand a CI run and click refresh; an existing expanded run should remain open if still returned.
-- [ ] Verify CI data remains read-only and local Test Case / Bug Review functionality is unchanged.
-- [ ] Run `npm.cmd run check:static`, `npm.cmd run test:unit-integration`, `npm.cmd run test:core` after pulling the changes.
+- [ ] Scroll below the Test Execution panel on desktop; the left navigation stays visible. — **Superseded by PR #12 tab navigation**
+- [ ] Verify both Local / CI history headings and sidebar links target the correct sections. — **Superseded by PR #12 tab navigation**
+- [ ] Run a local test, click `Refresh Local`, and check status/history updates without affecting CI. — **Not verified**
+- [ ] Scroll near the bottom of CI history; click `Refresh CI`; the viewport moves to the **latest CI record** at the top. — **Superseded by PR #12 tab navigation**
+- [ ] Verify CI entries are collapsed on first load and each expands/collapses on click. — **Partial: newest run expansion confirmed; default collapse not individually confirmed**
+- [ ] Expand one entry, then another; only one CI detail should remain open. — **Not verified**
+- [ ] Expand a CI run and click refresh; an existing expanded run should remain open if still returned. — **Not verified**
+- [ ] Verify CI data remains read-only and local Test Case / Bug Review functionality is unchanged. — **Partial: local workflow regression confirmed; separate read-only check not documented**
+- [ ] Run `npm.cmd run check:static`, `npm.cmd run test:unit-integration`, `npm.cmd run test:core` after pulling the changes. — **CI-first**
 
-**UI status: IMPLEMENTED, acceptance pending.**
+**UI status: primary path accepted; old navigation superseded by PR #12.**
 
 ## GitHub API authentication and error messages — December 2026
 
@@ -141,11 +141,11 @@ GitHub headers are inspected by the **backend only**. Errors do not expose raw t
 
 ### Acceptance checks
 
-- [ ] `Core QA CI` succeeds on branch with updated error classifier.
-- [ ] Using a valid read-only token, **Refresh CI** loads runs.
-- [ ] No token is displayed in browser, DevTools API response, commit, or UI.
-- [ ] Unit tests `tests/ci-api-errors.test.cjs` PASS, including 401/403/404/429/503 scenarios.
-- [ ] Existing local Execution History remains unaffected.
+- [x] `Core QA CI` succeeds on branch with updated error classifier.
+- [x] Using a valid read-only token, **Refresh CI** loads runs.
+- [ ] No token is displayed in browser, DevTools API response, commit, or UI. — **Not verified: no separate DevTools/commit audit**
+- [x] Unit tests `tests/ci-api-errors.test.cjs` PASS, including 401/403/404/429/503 scenarios.
+- [x] Existing local Execution History remains unaffected.
 
 ## Persistent Windows Credential Manager integration — December 2026
 
@@ -196,12 +196,12 @@ npm.cmd run portal
 
 ### Acceptance
 
-- [ ] Run `-Action save` on Windows and see the confirmation message (do not paste token or logs containing token into chat).
-- [ ] Start Portal in a **new** PowerShell session with no `GITHUB_TOKEN` variable.
-- [ ] CI Execution History loads via stored credential; Refresh works; no secret appears in browser UI / API responses.
-- [ ] Stop and restart Portal in another new shell: no credential prompts and CI History still works.
-- [ ] Existing GitHub Actions CI green, including `tests/github-credential.test.cjs` and the static syntax gate.
-- [ ] Optional: test delete and replacement behavior with a new/rotated token.
+- [x] Run `-Action save` on Windows and see the confirmation message (do not paste token or logs containing token into chat).
+- [x] Start Portal in a **new** PowerShell session with no `GITHUB_TOKEN` variable.
+- [ ] CI Execution History loads via stored credential; Refresh works; no secret appears in browser UI / API responses. — **Partial: history and refresh confirmed; separate secret exposure audit not documented**
+- [x] Stop and restart Portal in another new shell: no credential prompts and CI History still works.
+- [x] Existing GitHub Actions CI green, including `tests/github-credential.test.cjs` and the static syntax gate.
+- [ ] Optional: test delete and replacement behavior with a new/rotated token. — **Optional, not verified**
 
 **Note:** This PowerShell/Credential Manager integration cannot be fully accepted on GitHub's Ubuntu runner. The above Windows acceptance must be confirmed locally.
 
@@ -248,4 +248,10 @@ The artifact listing includes **`ci-test-case-results`** (artifact ID `157721330
 
 Remaining edge-condition exercises (expired artifact, manually induced pre-Playwright failure, TC-006 controlled defect visualization) are non-blocking future regression cases and not claims of owner-tested success.
 
-**Final status: M6.1 CLOSED / ACCEPTED — ready for PR #8 merge to main.** M6.2 should start from the merged main branch.
+**Final status: M6.1 CLOSED / ACCEPTED — PR #8 merged into main.**
+
+## Checklist reconciliation — 2026-12-06
+
+History messages 496, 505, 514 and 520 establish anonymous history, CI-first acceptance, all five requested credential setup checks and five visible core case results. CI #57 and #58–59 support automated checks; negative UI and security audit assertions are not inferred from normal-path acceptance.
+
+Checked = documented PASS (owner confirmation or successful required CI). Unchecked annotations distinguish partial, not verified, optional, CI-first (local repetition waived), superseded, or deferred checks. Historical checkout instructions are retained as historical records; current setup uses `main` and the root README. No new runtime tests were executed for this reconciliation.

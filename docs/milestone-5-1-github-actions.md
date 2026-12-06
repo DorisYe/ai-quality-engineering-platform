@@ -45,14 +45,14 @@ If the branch already exists locally, use `git switch feature/m5-1-github-action
 
 ## Acceptance checklist
 
-- [ ] Workflow is present and shown in GitHub Actions for M5.1 branch.
-- [ ] A push or PR triggers `M5.1 Core QA CI`, and the `core-tests` job starts.
-- [ ] Dependencies and Playwright Chromium install successfully.
-- [ ] All existing Node unit/integration tests PASS.
-- [ ] Playwright runs **exactly TC-001–TC-005**, all PASS (5/5).
-- [ ] TC-006 and DIAG-001 do not enter this core CI run, but remain available for demos.
-- [ ] A test failure causes the workflow to show FAIL (validate in a temporary follow-up only if needed; never break the accepted AUT).
-- [ ] Local `npm run test:unit` and `npm run test:core` behave consistently with CI.
+- [x] Workflow is present and shown in GitHub Actions for M5.1 branch.
+- [x] A push or PR triggers `M5.1 Core QA CI`, and the `core-tests` job starts.
+- [x] Dependencies and Playwright Chromium install successfully.
+- [x] All existing Node unit/integration tests PASS.
+- [x] Playwright runs **exactly TC-001–TC-005**, all PASS (5/5).
+- [x] TC-006 and DIAG-001 do not enter this core CI run, but remain available for demos.
+- [x] A test failure causes the workflow to show FAIL (validate in a temporary follow-up only if needed; never break the accepted AUT).
+- [x] Local `npm run test:unit` and `npm run test:core` behave consistently with CI.
 
 ## Boundaries and status
 
@@ -67,3 +67,9 @@ M5.2: CI reports and artifact uploading; M5.3: quality-gate refinement and stati
 The owner confirmed locally that both `npm.cmd run test:unit` and `npm.cmd run test:core` completed successfully. The owner also supplied a GitHub Actions screenshot showing four successful `M5.1 Core QA CI` workflow runs on `feature/m5-1-github-actions` (runs #1–#4), including the latest commit `acc72ec` (run #4, approximately 39 seconds). This validates the required M5.1 automated CI execution and clean core regression workflow at the level visible in those results. The screenshot establishes overall success but does not individually expose logs of each workflow step; the workflow definition specifies the required Node unit and Playwright core test steps.
 
 M5.2 will add persistent GitHub Actions test reports and failure evidence artifacts. Branch reconciliation with the earlier M4 rebuild/main remains a separate integration task; no merges are implied by this acceptance.
+
+## Checklist reconciliation — 2026-12-06
+
+M5.1 owner-confirmed four green CI runs and local unit/core; later M5.2 isolated TC-006 validation confirmed the expected red workflow and evidence. M5.3 verified normal core exclusion and negative gate. Required successful workflow steps are supported by the accepted workflow contract, not a new inspection of every historical log.
+
+Checked = documented PASS (owner confirmation or successful required CI). Unchecked annotations distinguish partial, not verified, optional, CI-first (local repetition waived), superseded, or deferred checks. Historical checkout instructions are retained as historical records; current setup uses `main` and the root README. No new runtime tests were executed for this reconciliation.

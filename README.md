@@ -41,7 +41,7 @@ Core TC-001–005 should pass; TC-006 is a deliberately failing product-defect d
 | M1 — AUT/backend | Accepted, 3/3 manual | [Acceptance](docs/milestone-1-acceptance.md) |
 | M2 — Playwright | Accepted, 5/5 and 15/15 repeated | [Execution](docs/milestone-2-execution.md) |
 | M3 — QA Portal | Accepted local educational scope | [Review](docs/milestone-3-review.md) |
-| M4 — Failure intelligence and human review | Rebuilt implementation integrated; historical full checklist not individually reconfirmed | [Integration](docs/milestone-4-4-integration-acceptance.md) |
+| M4 — Failure intelligence and human review | Accepted rebuilt implementation; historical 13/13 owner confirmation and subsequent fix verified from original conversation | [Integration](docs/milestone-4-4-integration-acceptance.md) |
 | M5 — CI and quality gates | Accepted | [Final integration](docs/milestone-5-final-integration.md) |
 | M6 — Cloud execution and scheduling | Functionally complete with known limitations | [CI results](docs/milestone-6-1-ci-test-results.md), [Manual cloud](docs/milestone-6-2-manual-cloud-execution.md), [Scheduling](docs/milestone-6-3-recurring-cloud-schedule.md), [Q&A](docs/milestone-6-questions.md) |
 

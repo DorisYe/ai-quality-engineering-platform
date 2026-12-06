@@ -45,14 +45,14 @@ If already tracking the branch locally, use `git switch feature/m5-3-quality-gat
 
 ## M5.3 acceptance checklist
 
-- [ ] Local `npm.cmd run check:static` PASS.
-- [ ] Local Node unit/integration tests PASS.
-- [ ] Local TC-001–TC-005 regression PASS (5/5).
-- [ ] GitHub Actions run on `feature/m5-3-quality-gates` shows all three required steps passing.
-- [ ] Regular GitHub Actions run is green; TC-006 and DIAG-001 are absent from the required core suite.
-- [ ] Existing M5.2 HTML Report artifact still downloads successfully.
-- [ ] A deliberately invalid JavaScript syntax in an **isolated temporary validation branch** causes static checks to fail and the job to show red (negative-path gate verification; do not change main, accepted M5.2, or the permanent controlled defect).
-- [ ] The temporary validation branch remains separate and does not get merged.
+- [x] Local `npm.cmd run check:static` PASS.
+- [x] Local Node unit/integration tests PASS.
+- [x] Local TC-001–TC-005 regression PASS (5/5).
+- [x] GitHub Actions run on `feature/m5-3-quality-gates` shows all three required steps passing.
+- [x] Regular GitHub Actions run is green; TC-006 and DIAG-001 are absent from the required core suite.
+- [x] Existing M5.2 HTML Report artifact still downloads successfully.
+- [x] A deliberately invalid JavaScript syntax in an **isolated temporary validation branch** causes static checks to fail and the job to show red (negative-path gate verification; do not change main, accepted M5.2, or the permanent controlled defect).
+- [x] The temporary validation branch remains separate and does not get merged.
 
 A red temporary negative-path run is the expected result **only for that isolated verification**. It should never be counted as a successful regular CI run.
 
@@ -71,3 +71,9 @@ This documents user-reported execution results, not an independently rerun test 
 ## Naming clarification (post-acceptance)
 
 The Node test command was renamed from `npm run test:unit` to `npm run test:unit-integration` so its name accurately reflects that `node --test` runs both unit tests and M4 integration-contract tests. The GitHub Actions workflow was updated to call the new name. The underlying tests and Quality Gate criteria are unchanged; the renamed CI run requires a fresh green verification.
+
+## Checklist reconciliation — 2026-12-06
+
+Existing final acceptance record confirms normal and isolated negative paths; validation branch remains separate.
+
+Checked = documented PASS (owner confirmation or successful required CI). Unchecked annotations distinguish partial, not verified, optional, CI-first (local repetition waived), superseded, or deferred checks. Historical checkout instructions are retained as historical records; current setup uses `main` and the root README. No new runtime tests were executed for this reconciliation.

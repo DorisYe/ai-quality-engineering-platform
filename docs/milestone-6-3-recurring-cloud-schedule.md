@@ -43,14 +43,14 @@ To replace/clear the scheduling PAT, use the same credential helper with `-Scope
 ## Acceptance
 
 - [x] `Core QA CI` on M6.3 feature branch passes Static, Unit/Integration and Playwright core.
-- [ ] New `tests/recurring-schedule.test.cjs` passes: Daily, Weekdays, Weekly, Toronto DST, invalid config, disabled config, GitHub variable creation/edit.
-- [ ] Without the Schedule PAT, saving returns a clear configuration error; existing M6.1/M6.2 tokens still work independently.
+- [x] New `tests/recurring-schedule.test.cjs` passes: Daily, Weekdays, Weekly, Toronto DST, invalid config, disabled config, GitHub variable creation/edit.
+- [ ] Without the Schedule PAT, saving returns a clear configuration error; existing M6.1/M6.2 tokens still work independently. — **Not verified**
 - [x] Save disabled schedule: it loads back from GitHub after Portal/browser restart.
-- [ ] Modify to Daily, Weekdays or Weekly: all input values round-trip accurately; invalid inputs are rejected backend-side.
-- [ ] Disable schedule and confirm no intentional scheduled Core Tests are dispatched from the scheduler. Disabled setting saved by user; subsequent automatic no-dispatch not independently observed.
-- [ ] After PR merge to `main`, enable a matching hour near the next scheduled GitHub check for controlled end-to-end verification; the scheduler starts a normal **workflow_dispatch** Core QA CI run.
-- [ ] CI Execution History reflects that Core QA CI run and its individual TC-001–TC-005 Results/Artifacts.
-- [ ] Verify the actual scheduled run on GitHub rather than assuming it occurred from the Portal save confirmation.
+- [ ] Modify to Daily, Weekdays or Weekly: all input values round-trip accurately; invalid inputs are rejected backend-side. — **Partial: Daily/Weekdays/Weekly round-trip PASS; invalid-input manual check not separately confirmed**
+- [ ] Disable schedule and confirm no intentional scheduled Core Tests are dispatched from the scheduler. Disabled setting saved by user; subsequent automatic no-dispatch not independently observed. — **Partial: disabled configuration saved; no-dispatch after disable not independently observed**
+- [ ] After PR merge to `main`, enable a matching hour near the next scheduled GitHub check for controlled end-to-end verification; the scheduler starts a normal **workflow_dispatch** Core QA CI run. — **Deferred to M10 backlog: automatic end-to-end dispatch not verified**
+- [ ] CI Execution History reflects that Core QA CI run and its individual TC-001–TC-005 Results/Artifacts. — **Deferred: automatic dispatch results not verified; manual scheduler dispatch Core QA CI #84 passed**
+- [ ] Verify the actual scheduled run on GitHub rather than assuming it occurred from the Portal save confirmation. — **Deferred: cron events observed but no matching automatic core dispatch confirmed**
 - [x] Local Run Selected/Run All, Bug Draft, Human Review and M6.2 manual cloud trigger still work.
 
 **Final status (2026-12-06): Functionally complete with known limitations.** PR #10 and on-hour adjustment PR #11 merged; manual scheduler dispatch verified; automatic cron events observed, but automatic end-to-end dispatch not validated. User accepted deferral; schedule disabled.
@@ -81,3 +81,9 @@ User approved replacing the deliberate 13-minute offset with `0 * * * *`. Preser
 - PR #12 Portal UI acceptance: 16/16 navigation and styling, 9/9 schedule state management, 5/5 final regression (30/30 total); PR CI #81 and main CI #87 passed. Save failure scenario deferred to M9 API-mocked testing.
 - User disabled acceptance schedule. PR #15 removed temporary diagnostic only; CI #88 and main CI #89 passed. Manual scheduler trigger retained. Local main synchronized to e40d885; 17 merged local and 20 merged remote feature branches removed. Unmerged and validation branches retained.
 - Remaining limitations: best-effort cron, no catch-up, no persistent deduplication, possible manual/scheduled overlap and DST edge cases. Scheduling reliability optimization deferred to M10 enhancement backlog; no commitment to implementation.
+
+## Checklist reconciliation — 2026-12-06
+
+Existing M6.3 acceptance record: 6/6, 5/5, 9/9 local checks; automated test suite passed (individual new test counts not separately recorded); PR #12 regression 30/30; manual scheduler #1 -> Core QA CI #84 success; actual matching automatic dispatch remains unvalidated.
+
+Checked = documented PASS (owner confirmation or successful required CI). Unchecked annotations distinguish partial, not verified, optional, CI-first (local repetition waived), superseded, or deferred checks. Historical checkout instructions are retained as historical records; current setup uses `main` and the root README. No new runtime tests were executed for this reconciliation.

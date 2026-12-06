@@ -3,7 +3,7 @@
 <title>Quality Engineering Portal | Test Management</title>
 <style>
 :root{font-family:Inter,"Segoe UI",Arial,sans-serif;color:#23354d;background:#f5f7fb;font-synthesis:none}
-*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}button,input{font:inherit}button{cursor:pointer}
+*{box-sizing:border-box}html{scroll-behavior:smooth}body{margin:0}button,input,select,textarea{font:inherit}button{cursor:pointer}
 :focus-visible{outline:3px solid #9abdf7;outline-offset:2px}
 .app-shell{display:grid;grid-template-columns:232px minmax(0,1fr);min-height:100vh}
 .sidebar{background:#fff;border-right:1px solid #e4eaf2;padding:26px 15px;display:flex;flex-direction:column;gap:30px;position:sticky;top:0;height:100vh;overflow-y:auto;align-self:start}
@@ -44,16 +44,15 @@ a{color:#386ab5}a:hover{text-decoration:underline}
 .review-form{border-top:1px solid #e7edf5;margin-top:16px;padding-top:14px;display:grid;gap:12px}.review-form label{font-size:12px;color:#52647f;font-weight:650;display:grid;gap:5px}.review-form input,.review-form textarea,.review-form select{width:100%;font:inherit;font-size:12px;line-height:1.5;border:1px solid #cfd9e8;border-radius:8px;padding:10px;background:#fff;color:#22354d}.review-form textarea{resize:vertical;min-height:66px}.review-form .triage-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.review-actions{display:flex;gap:8px;flex-wrap:wrap}.review-actions button{padding:10px 13px;border-radius:8px;border:1px solid #cfd9e8;background:#fff;color:#365a91;font-size:12px;font-weight:650}.review-actions button.primary{background:#4776d0;color:#fff;border-color:#4776d0}.review-actions button:disabled{opacity:.45;cursor:not-allowed}.review-feedback{font-size:12px;line-height:1.6;color:#52647f}.review-feedback.error{color:#a33c3c}.review-feedback.success{color:#237953}.review-tag{color:#6c7c92;font-size:11px;margin:0}.review-disclaimer{background:#f7f9fd;border-radius:8px;color:#6b7c93;padding:10px;font-size:11px;line-height:1.6}
 @media(max-width:670px){.review-form .triage-grid{grid-template-columns:1fr}}
 .demo-banner{margin-bottom:20px;border:1px solid #eed8aa;background:#fff8e8;color:#78561b;padding:13px 16px;border-radius:12px;font-size:12px;line-height:1.6}.demo-banner strong{display:block;font-size:13px;margin-bottom:3px}
+.portal-tabs{display:flex;gap:6px;border-bottom:1px solid #dce5f1;margin-bottom:20px;overflow-x:auto}.portal-tabs button{border:0;border-bottom:3px solid transparent;background:transparent;color:#586b84;padding:12px 18px;font-size:13px;font-weight:650;white-space:nowrap}.portal-tabs button[aria-selected="true"]{color:#3067bc;border-bottom-color:#4776d0;background:#eaf1ff}.tab-panel[hidden]{display:none!important}.tab-panel>.panel:first-child{margin-top:0}.selection-toolbar{gap:12px;align-items:center}.selection-toolbar label{align-items:center;font-size:13px}.selection-toolbar input[type="checkbox"]{margin:0;flex-shrink:0}.selection-toolbar select{font-size:13px;line-height:1.4;height:36px;padding:0 10px;border:1px solid #cfd9e8;border-radius:8px;background:#fff;color:#23354d;max-width:100%}.selection-toolbar .run{height:36px;margin:0;padding:0 14px;font-size:13px;border-radius:8px}.selected-cases{border:1px solid #e4eaf2;border-radius:12px;padding:15px;margin:12px 0 16px}.selected-cases h3{margin:0}.selected-cases ul{list-style:none;margin:8px 0;padding:0}.selected-cases li{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1px solid #edf0f5;font-size:13px}.selected-actions{display:flex;gap:8px;flex-wrap:wrap}.secondary-action{border:1px solid #cfd9e8;border-radius:8px;padding:8px 12px;background:#fff;color:#365a91;font-size:12px;font-weight:600}.secondary-action:hover:not(:disabled){background:#eaf1ff}.secondary-action:disabled{opacity:.45;cursor:not-allowed}.muted.success{color:#237953}.muted.error{color:#a33c3c}.muted.warning{color:#936327}
 </style></head><body>
 <div class="app-shell">
 <aside class="sidebar" aria-label="Main navigation">
   <div class="brand"><div class="brand-mark">Q</div><div><strong>QA Platform</strong><small>Quality Engineering</small></div></div>
   <nav class="nav" aria-label="Portal sections">
-    <a href="#overview" class="active">▦ &nbsp; Overview</a>
-    <a href="#test-library">☷ &nbsp; Test Library</a>
-    <a href="#test-execution">▷ &nbsp; Test Execution</a>
-    <a href="#execution-history">◷ &nbsp; Local History</a>
-    <a href="#ci-execution-history">☁ &nbsp; CI History</a>
+    <a href="#library-panel" data-tab-link="library" class="active" aria-current="page">☷ &nbsp; Test Library</a>
+    <a href="#local-panel" data-tab-link="local">▷ &nbsp; Local Execution</a>
+    <a href="#ci-panel" data-tab-link="ci">☁ &nbsp; CI Execution</a>
   </nav>
   <div class="sidebar-note">Local QA management workspace<br>Playwright-powered test execution</div>
 </aside>
@@ -62,43 +61,57 @@ a{color:#386ab5}a:hover{text-decoration:underline}
 <main class="layout">
 <div class="summary"><div class="metric"><span>Test Cases</span><strong id="count">—</strong></div><div class="metric"><span>Automated</span><strong id="automated">—</strong></div><div class="metric"><span>Current Phase</span><strong>M6.3 · Recurring Cloud Schedule</strong></div></div>
 
-<div class="grid">
-<section class="panel" id="test-library"><div class="heading"><h2>Test Library</h2><input aria-label="Search test cases" id="search" placeholder="Search ID, title or category..."></div><p class="muted">Check one or more tests to run. Click a test title to inspect its specification.</p><div class="selection-toolbar"><label><input id="select-all" type="checkbox"> Select All</label><span id="selection-count" class="muted" aria-live="polite">0 selected</span><button id="clear-selection" type="button" class="tag" style="border:0;cursor:pointer">Clear</button></div><div id="cases" aria-live="polite">Loading test cases...</div></section>
-<aside class="panel" id="test-specification"><div class="heading"><h2>Test Specification</h2><span class="tag" id="priority">—</span></div><div id="details" aria-live="polite"><p class="muted">Select a case on the left to view its specification.</p></div></aside>
+<div class="portal-tabs" role="tablist" aria-label="QA Portal">
+  <button id="tab-library" role="tab" type="button" aria-selected="true" aria-controls="library-panel" data-tab="library">Test Library</button>
+  <button id="tab-local" role="tab" type="button" aria-selected="false" aria-controls="local-panel" data-tab="local" tabindex="-1">Local Execution</button>
+  <button id="tab-ci" role="tab" type="button" aria-selected="false" aria-controls="ci-panel" data-tab="ci" tabindex="-1">CI Execution</button>
 </div>
+<div class="tab-panel" id="library-panel" role="tabpanel" aria-labelledby="tab-library">
+<div class="grid">
+<section class="panel" id="test-library"><div class="heading"><h2>Test Library</h2><input aria-label="Search test cases" id="search" placeholder="Search ID, title or category..."></div><p class="muted">Check one or more tests to run. Click a test title to inspect its specification.</p><div class="selection-toolbar"><label><input id="select-all" type="checkbox"> Select All</label><span id="selection-count" class="muted" aria-live="polite">0 selected</span><button id="clear-selection" type="button" class="tag" style="border:0;cursor:pointer">Clear</button></div><div id="cases" aria-live="polite">Loading test cases...</div><button id="go-local" class="run" type="button">Go to Local Execution (0 selected)</button></section>
+<aside class="panel" id="test-specification"><div class="heading"><h2>Test Specification</h2><span class="tag" id="priority">—</span></div><div id="details" aria-live="polite"><p class="muted">Select a case on the left to view its specification.</p></div></aside>
+</div></div>
+<div class="tab-panel" id="local-panel" role="tabpanel" aria-labelledby="tab-local" hidden>
 <section class="panel full-width-panel" id="test-execution">
-<h2>Test Execution</h2>
+<h2>Local Execution</h2>
+<div class="selected-cases">
+  <div class="heading"><h3>Selected Test Cases</h3><span id="selected-test-ids" class="muted" aria-live="polite">0 selected</span></div>
+  <p id="selection-empty" class="muted">No tests selected. Select test cases in the Test Library.</p>
+  <ul id="selected-case-list" aria-label="Selected test cases"></ul>
+  <div class="selected-actions"><button id="edit-selection" class="secondary-action" type="button">Edit Selection</button><button id="local-clear-selection" class="secondary-action" type="button" disabled>Clear All</button></div>
+</div>
 <button class="run" id="run-selected" type="button" disabled>Run Selected (0)</button><button class="run" id="run-all" type="button">Run All</button><button class="run diagnostic" id="run-diagnostic" type="button">Evidence Diagnostic (Expected Failure)</button>
-<p class="run-selection" id="selected-test-ids" aria-live="polite">No tests selected.</p><p class="muted">Playwright starts the AUT locally. Keep port 3100 free before starting a run. Only one execution runs at a time. The evidence diagnostic intentionally fails.</p>
+<p class="muted">Playwright starts the AUT locally. Keep port 3100 free before starting a run. Only one execution runs at a time. The evidence diagnostic intentionally fails.</p>
 <p id="run-status" role="status">No execution started.</p><div id="result-summary" class="muted" aria-live="polite">Structured test results will appear after execution.</div>
 <div style="overflow-x:auto"><table class="result-table" id="result-table" hidden><thead><tr><th>Test</th><th>Result</th><th>Duration</th></tr></thead><tbody id="result-rows"></tbody></table></div><pre class="run-output" id="run-output" hidden></pre>
 <p><a href="http://127.0.0.1:3100" target="_blank" rel="noopener noreferrer">Open Event Monitoring AUT ↗</a></p></section>
-<section class="panel" id="execution-history" style="margin-top:20px"><div class="heading"><h2>Local Execution History</h2><button id="local-refresh" class="tag" type="button">Refresh Local</button></div><p class="muted">Select a run to expand its report and evidence directly below that run.</p><div id="history" class="history-list">No executions yet.</div>
-<div id="cloud-execution" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
+<section class="panel" id="execution-history" style="margin-top:20px"><div class="heading"><h2>Local Execution History</h2><button id="local-refresh" class="tag" type="button">Refresh Local</button></div><p class="muted">Select a run to expand its report and evidence directly below that run.</p><div id="history" class="history-list">No executions yet.</div></section></div>
+<div class="tab-panel" id="ci-panel" role="tabpanel" aria-labelledby="tab-ci" hidden>
+<section class="panel" id="cloud-execution">
   <div class="heading"><h2>Cloud Test Execution</h2><button id="cloud-run-core" class="run" type="button">Run Core Tests on GitHub</button></div>
   <p class="muted">Manually trigger GitHub Actions on main: TC-001–TC-005. A separate Actions Write token is required. This does not start a local test.</p>
   <p id="cloud-run-feedback" class="muted" role="status" aria-live="polite">No cloud run requested from this Portal session.</p>
-</div>
-<div id="recurring-cloud-schedule" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
+</section>
+<section class="panel full-width-panel" id="recurring-cloud-schedule">
   <div class="heading"><h2>Recurring Cloud Schedule</h2><span class="tag">America/Toronto</span></div>
-  <p class="muted">GitHub checks at the start of each hour. Scheduled execution is best-effort. Actual start time may vary depending on GitHub Actions availability; runs may be delayed or skipped. Only Core Tests TC-001–TC-005 are scheduled.</p>
-  <div class="selection-toolbar" style="gap:16px">
+  <p class="muted">Runs Core Tests (TC-001–TC-005) at the scheduled hour, on a best-effort basis. GitHub Actions may delay or skip scheduled runs.</p>
+  <div class="selection-toolbar">
     <label><input type="checkbox" id="schedule-enabled"> Enabled</label>
     <label>Repeat <select id="schedule-frequency"><option value="daily">Daily</option><option value="weekdays">Weekdays (Mon–Fri)</option><option value="weekly">Weekly</option></select></label>
     <label id="schedule-weekday-wrapper" hidden>Day <select id="schedule-weekday">
       <option value="0">Sunday</option><option value="1">Monday</option><option value="2">Tuesday</option><option value="3">Wednesday</option>
       <option value="4">Thursday</option><option value="5">Friday</option><option value="6">Saturday</option>
     </select></label>
-    <label>Hour <select id="schedule-hour" aria-label="Toronto hour"></select> Toronto time</label>
-    <button id="schedule-save" class="run" type="button">Save Schedule</button>
+    <label>Hour <select id="schedule-hour" aria-label="Toronto hour"></select></label>
+    <button id="schedule-save" class="run" type="button" disabled>Save Schedule</button>
   </div>
   <p id="schedule-feedback" class="muted" role="status" aria-live="polite">Loading schedule...</p>
-</div>
-<div id="ci-execution-history" style="margin-top:24px;border-top:1px solid #e4eaf2;padding-top:18px;scroll-margin-top:20px">
+</section>
+<section class="panel full-width-panel" id="ci-execution-history">
   <div class="heading"><h2>CI Execution History</h2><button id="ci-refresh" class="tag" type="button">Refresh CI</button></div>
   <p class="muted">GitHub Actions runs · newest first. Click a run to view Playwright status, reports and artifacts.</p>
   <div id="ci-history" class="history-list" aria-live="polite">Loading CI history...</div>
-</div></section>
+</section></div>
 </main></div></div>
 <script>
 const list=document.getElementById('cases'),details=document.getElementById('details'),search=document.getElementById('search');
@@ -106,10 +119,30 @@ let cases=[],selected=null,selectedIds=new Set(),runInProgress=false;
 const element=(tag,text)=>{const node=document.createElement(tag);node.textContent=text;return node;};
 const selectAllBox=document.getElementById('select-all'),selectionCount=document.getElementById('selection-count'),clearSelectionButton=document.getElementById('clear-selection');
 const selectedTestIds=document.getElementById('selected-test-ids');
+const selectedCaseList=document.getElementById('selected-case-list'),localClear=document.getElementById('local-clear-selection'),goLocal=document.getElementById('go-local');
+let selectionSignature=null;
 function updateSelectionUI(){
   const count=selectedIds.size,total=cases.length;
   selectionCount.textContent=count+' of '+total+' selected';
-  selectedTestIds.textContent=count?'Selected: '+cases.filter(c=>selectedIds.has(c.id)).map(c=>c.id).join(', '):'No tests selected.';
+  selectedTestIds.textContent=count+' selected';
+  goLocal.textContent='Go to Local Execution ('+count+' selected)';
+  localClear.disabled=runInProgress||count===0;
+  document.getElementById('selection-empty').hidden=count>0;
+  const chosen=cases.filter(c=>selectedIds.has(c.id));
+  const signature=JSON.stringify([chosen.map(c=>c.id),runInProgress]);
+  if(signature!==selectionSignature){
+    selectionSignature=signature;
+    selectedCaseList.replaceChildren();
+    for(const item of chosen){
+      const li=document.createElement('li'),remove=element('button','Remove');
+      remove.type='button';remove.className='secondary-action';remove.disabled=runInProgress;
+      remove.setAttribute('aria-label','Remove '+item.id+' from selection');
+      remove.addEventListener('click',()=>{if(runInProgress)return;selectedIds.delete(item.id);renderList();updateSelectionUI();localClear.focus();if(localClear.disabled)document.getElementById('edit-selection').focus();});
+      li.append(element('span',item.id+' — '+item.title),remove);
+      selectedCaseList.append(li);
+    }
+  }
+  for(const box of list.querySelectorAll('.case-check'))box.disabled=runInProgress;
   selectAllBox.checked=total>0&&count===total;
   selectAllBox.indeterminate=count>0&&count<total;
   selectAllBox.disabled=runInProgress||total===0;
@@ -163,7 +196,9 @@ selectAllBox.addEventListener('change',()=>{
   else selectedIds.clear();
   renderList();updateSelectionUI();
 });
-clearSelectionButton.addEventListener('click',()=>{selectedIds.clear();renderList();updateSelectionUI();});
+function clearSelectedCases(){if(runInProgress)return;selectedIds.clear();renderList();updateSelectionUI();}
+clearSelectionButton.addEventListener('click',clearSelectedCases);
+localClear.addEventListener('click',()=>{clearSelectedCases();document.getElementById('edit-selection').focus();});
 const historyEl=document.getElementById('history');
 let selectedHistoryId=null,historySignature='',historyRequestSequence=0;
 async function showAssets(id, target){
@@ -430,12 +465,37 @@ selectedButton.addEventListener('click',()=>{if(selectedIds.size>0&&!runInProgre
 allButton.addEventListener('click',()=>startRun('all'));
 diagnosticButton.addEventListener('click',()=>startRun('evidence-check'));
 
-for(const navLink of document.querySelectorAll('.nav a')){
-  navLink.addEventListener('click',()=>{
-    for(const sibling of document.querySelectorAll('.nav a'))sibling.classList.remove('active');
-    navLink.classList.add('active');
+const tabs=Array.from(document.querySelectorAll('[role="tab"]'));
+function activateTab(name,focus=false){
+  const active=tabs.find(tab=>tab.dataset.tab===name);
+  if(!active)return;
+  const leavingCI=tabs.some(tab=>tab.dataset.tab==='ci'&&tab.getAttribute('aria-selected')==='true')&&name!=='ci';
+  if(leavingCI)discardScheduleChanges();
+  for(const tab of tabs){
+    const visible=tab===active;
+    tab.setAttribute('aria-selected',String(visible));tab.tabIndex=visible?0:-1;
+    document.getElementById(tab.getAttribute('aria-controls')).hidden=!visible;
+  }
+  for(const link of document.querySelectorAll('[data-tab-link]')){
+    const visible=link.dataset.tabLink===name;
+    link.classList.toggle('active',visible);
+    if(visible)link.setAttribute('aria-current','page');else link.removeAttribute('aria-current');
+  }
+  if(focus)active.focus();
+}
+for(const tab of tabs){
+  tab.addEventListener('click',()=>activateTab(tab.dataset.tab));
+  tab.addEventListener('keydown',event=>{
+    const index=tabs.indexOf(tab);
+    const next=event.key==='ArrowRight'?(index+1)%tabs.length:event.key==='ArrowLeft'?(index+tabs.length-1)%tabs.length:event.key==='Home'?0:event.key==='End'?tabs.length-1:null;
+    if(next!==null){event.preventDefault();activateTab(tabs[next].dataset.tab,true);}
   });
 }
+for(const link of document.querySelectorAll('[data-tab-link]')){
+  link.addEventListener('click',event=>{event.preventDefault();activateTab(link.dataset.tabLink,true);});
+}
+goLocal.addEventListener('click',()=>activateTab('local',true));
+document.getElementById('edit-selection').addEventListener('click',()=>activateTab('library',true));
 
 // M6.1: CI history stays independent of Local Runs / M4 review.
 const ciHistoryEl=document.getElementById('ci-history');
@@ -552,6 +612,9 @@ const scheduleWeekdayWrapper=document.getElementById('schedule-weekday-wrapper')
 const scheduleHour=document.getElementById('schedule-hour');
 const scheduleFeedback=document.getElementById('schedule-feedback');
 const scheduleSave=document.getElementById('schedule-save');
+let savedSchedule=null,scheduleBusy=true,scheduleConfigured=false;
+const scheduleInputs=[scheduleEnabled,scheduleFrequency,scheduleWeekday,scheduleHour];
+function scheduleMessage(message,state=''){scheduleFeedback.textContent=message;scheduleFeedback.className='muted'+(state?' '+state:'');}
 for(let h=0;h<24;h++){
   const option=document.createElement('option');option.value=String(h);
   option.textContent=String(h).padStart(2,'0')+':00';
@@ -560,40 +623,73 @@ for(let h=0;h<24;h++){
 function scheduleFields(){
   scheduleWeekdayWrapper.hidden=scheduleFrequency.value!=='weekly';
 }
-scheduleFrequency.addEventListener('change',scheduleFields);
+function readSchedule(){
+  return {enabled:scheduleEnabled.checked,frequency:scheduleFrequency.value,
+    hour:Number(scheduleHour.value),weekday:scheduleFrequency.value==='weekly'?Number(scheduleWeekday.value):null,
+    timezone:'America/Toronto'};
+}
+function applySchedule(config){
+  scheduleEnabled.checked=config.enabled;
+  scheduleFrequency.value=config.frequency;
+  scheduleHour.value=String(config.hour);
+  scheduleWeekday.value=String(config.weekday===null?1:config.weekday);
+  scheduleFields();
+}
+function scheduleDirty(){
+  if(!savedSchedule)return false;
+  const current=readSchedule();
+  return Object.keys(current).some(key=>current[key]!==savedSchedule[key]);
+}
+function syncScheduleControls(){
+  for(const input of scheduleInputs)input.disabled=scheduleBusy||!savedSchedule;
+  scheduleSave.disabled=scheduleBusy||!savedSchedule||!scheduleDirty();
+}
+function showSavedSchedule(){
+  scheduleMessage(scheduleConfigured?
+    '✓ Saved configuration · '+(savedSchedule.enabled?'Enabled.':'Disabled.'):
+    'No schedule saved yet. Recurring execution is disabled by default.',scheduleConfigured?'success':'');
+}
+function discardScheduleChanges(){
+  if(scheduleBusy||!savedSchedule)return;
+  applySchedule(savedSchedule);
+  syncScheduleControls();
+  showSavedSchedule();
+}
+for(const input of scheduleInputs)input.addEventListener('change',()=>{
+  scheduleFields();syncScheduleControls();
+  if(scheduleDirty())scheduleMessage('Unsaved changes','warning');
+  else showSavedSchedule();
+});
 async function loadSchedule(){
+  scheduleBusy=true;syncScheduleControls();
   try{
     const response=await fetch('/api/ci/schedule',{cache:'no-store'});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Schedule unavailable');
-    const config=data.schedule;
-    scheduleEnabled.checked=config.enabled;
-    scheduleFrequency.value=config.frequency;
-    scheduleHour.value=String(config.hour);
-    scheduleWeekday.value=String(config.weekday===null?1:config.weekday);
-    scheduleFields();
-    scheduleFeedback.textContent=data.configured?
-      'Saved schedule loaded. '+(config.enabled?'Enabled.':'Disabled.'):
-      'No schedule saved yet. Recurring execution is disabled by default.';
-  }catch(error){scheduleFeedback.textContent='Unable to load schedule: '+error.message;}
+    savedSchedule={...data.schedule};scheduleConfigured=Boolean(data.configured);
+    applySchedule(savedSchedule);showSavedSchedule();
+  }catch(error){scheduleMessage('Unable to load schedule: '+error.message,'error');}
+  finally{scheduleBusy=false;syncScheduleControls();}
 }
 scheduleSave.addEventListener('click',async()=>{
-  const config={enabled:scheduleEnabled.checked,frequency:scheduleFrequency.value,
-    hour:Number(scheduleHour.value),
-    weekday:scheduleFrequency.value==='weekly'?Number(scheduleWeekday.value):null,
-    timezone:'America/Toronto'};
+  if(scheduleBusy||!scheduleDirty())return;
+  const config=readSchedule();
   if(!window.confirm((config.enabled?'Enable':'Disable')+' recurring cloud execution with these settings?'))return;
-  scheduleSave.disabled=true;scheduleFeedback.textContent='Saving recurring schedule...';
+  scheduleBusy=true;syncScheduleControls();scheduleMessage('Saving recurring schedule...');
   try{
     const response=await fetch('/api/ci/schedule',{
       method:'PUT',headers:{'Content-Type':'application/json'},body:JSON.stringify(config)});
     const data=await response.json();
     if(!response.ok)throw Error(data.error||'Unable to save schedule');
-    scheduleFeedback.textContent=config.enabled?
-      'Schedule saved: '+config.frequency+' at '+String(config.hour).padStart(2,'0')+':00 Toronto time. GitHub runs are best-effort.':
-      'Recurring cloud execution disabled. Existing CI runs are not affected.';
-  }catch(error){scheduleFeedback.textContent='Schedule not saved: '+error.message;}
-  finally{scheduleSave.disabled=false;}
+    savedSchedule={...config};scheduleConfigured=true;applySchedule(savedSchedule);
+    scheduleMessage(config.enabled?
+      '✓ Schedule saved: '+config.frequency+' at '+String(config.hour).padStart(2,'0')+':00 Toronto time. GitHub runs are best-effort.':
+      '✓ Recurring cloud execution disabled. Existing CI runs are not affected.','success');
+  }catch(error){
+    if(document.getElementById('ci-panel').hidden&&savedSchedule)applySchedule(savedSchedule);
+    scheduleMessage('Schedule not saved: '+error.message,'error');
+  }
+  finally{scheduleBusy=false;syncScheduleControls();}
 });
 loadSchedule();
 

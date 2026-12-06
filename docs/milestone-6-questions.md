@@ -1,29 +1,44 @@
 # M6 — Final Questions & Answers
 
-This is the running question bank for the **final M6 review**. Keep it across M6.2, M6.3 and M6.4, and consolidate after M6 is fully accepted.
+## Q1. Why do we need both Local Execution and CI Execution?
 
-## Q1. Why does `Run Core Tests on GitHub` only execute TC-001–TC-005, and how is it different from running tests locally in QA Portal?
+Local Execution provides flexibility and fast feedback. QA engineers select specific tests, validate local code changes, develop and debug automation, analyze failure evidence and investigate defects.
 
-**Scope:** In M6.2, the cloud button triggers a fixed `workflow_dispatch` against the `main` branch of `Core QA CI` with `test_mode=core`. It executes the five clean regression cases **TC-001–TC-005**, excluding the intentional failure **TC-006**. The cloud workflow also runs the Static and Unit/Integration Quality Gates.
+CI Execution provides a standardized, reproducible environment. QA engineers trigger or schedule regression, monitor results, investigate failures and assess release readiness. Once triggered, cloud CI runs independently of the local machine. Scheduled execution is designed to work with the Portal and PC shut down because configuration is stored in GitHub and the cloud scheduler initiates execution. Automatic end-to-end scheduling remains unvalidated.
 
-| Dimension | Existing Portal Local Execution | M6.2 Cloud Execution |
-| --- | --- | --- |
-| Runner | Windows computer / local Node + Playwright | GitHub Actions runner, Ubuntu |
-| Invocation | Portal → local test-runner → Playwright | Portal → backend → GitHub REST API → GitHub Actions → Playwright |
-| Code under test | Current local working tree (including uncommitted changes) | `main` branch checked out by the workflow, **not** uncommitted local code or the M6.2 feature branch |
-| Test selection | Local Run Selected / Run All / Evidence Diagnostic | Fixed core mode, TC-001–TC-005 |
-| CI Quality Gates | Does not run the full GitHub CI job | Static + Unit/Integration + Playwright Core |
-| Output | Local Execution History, local HTML report, evidence, bug review | CI Execution History, GitHub Actions artifacts/report, structured case results |
-| Primary use | Rapid debugging, specific cases, local development feedback | Reproducible, isolated regression checks and future scheduled execution |
-| Future scheduling | Outside the current local runner | M6.3 recurring and M6.4 one-time scheduling build on cloud runs |
+Together they enable flexible day-to-day testing and consistent continuous quality validation.
 
-**Important distinctions:**
-- A successful API dispatch only means GitHub accepted the request; it is **not** proof that tests have started or passed. Confirm the actual run and outcome in CI Execution History.
-- `Run All` is controlled by the Portal's current local selection/test configuration. Its exact included cases are not equivalent to the fixed cloud core scope; TC-006 is an intentional known-defect case and should not be counted as a clean core regression.
-- The existing automatic GitHub Actions triggers (`push` / `pull_request`) are separate from manual `workflow_dispatch`. Editing Portal or AUT source on a monitored branch can trigger CI automatically; pressing the new cloud button explicitly requests a **new** run on `main`.
+## Q2. Why do we need scheduled regression testing when CI is already triggered automatically by pushes and pull requests? How do they complement each other?
 
-**Takeaway:** Both use Playwright, but **Local Execution answers “Does my current development change work?”** while **Cloud Execution answers “Does the checked-in, standardized core suite pass on an independent runner?”**
+Push/PR CI provides rapid feedback on code changes and helps prevent defects from entering main. Scheduled regression validates quality even without code changes and can reveal dependency, environment and time-related problems, depending on the environment tested. A layered strategy uses fast PR checks, broader post-merge regression and comprehensive off-peak scheduled testing to balance coverage, cost and development velocity. This is an enterprise strategy recommendation; the current project uses the same five core tests.
 
----
+## Q3. How does the QA Portal integrate with GitHub Actions? How does it use the GitHub REST API to trigger workflows and retrieve execution status, test results, and artifacts?
 
-*Future M6 questions: append here during M6.3/M6.4, then consolidate as the final M6 Question Bank.*
+The Portal is the orchestration and management layer; GitHub Actions is the execution engine. The Backend POSTs a workflow dispatch request using the Dispatch PAT. GitHub executes the predefined workflow, generates structured results and uploads artifacts. The Backend uses GET requests with the Read PAT to retrieve runs, status, conclusions and artifacts, processes structured results and displays history, test-level results and report links. Dispatch acceptance alone is not proof of execution success.
+
+## Q4. Why do we use separate Read, Dispatch, and Schedule tokens? What are their responsibilities, permissions, and storage mechanisms? How are they different from GITHUB_TOKEN?
+
+Separate PATs implement least privilege: Read (Actions: Read) retrieves runs and artifacts; Dispatch (Actions: Read and Write) triggers workflows; Schedule (Variables: Read and Write) reads and updates the fixed schedule variable. Store PATs in Windows Credential Manager, not source code. PATs authenticate the external local Backend. GitHub automatically issues a job-scoped GITHUB_TOKEN; the scheduler uses its Actions write permission to dispatch Core QA CI independently of the Portal.
+
+## Workflow reference
+
+```mermaid
+flowchart TD
+ A[QA Portal UI] --> B[Portal Backend]
+ B -->|POST / Dispatch PAT| C[GitHub REST API]
+ C --> D[Core QA CI on GitHub Runner]
+ D --> E[Static, Unit/Integration, Playwright Core]
+ E --> F[Structured Results and Artifacts]
+ B -->|GET / Read PAT| G[GitHub run and artifact APIs]
+ F --> G
+ G --> B
+ B --> H[Portal CI History and Results]
+```
+
+Local: QA selects tests -> Backend starts local Playwright -> local AUT -> reports/evidence -> Backend -> Portal history and bug review.
+
+Cloud manual: Portal -> Backend -> GitHub REST API -> Core QA CI on main -> artifacts -> Backend -> Portal.
+
+Cloud scheduled (design): Portal saves repository variable using Schedule PAT -> GitHub hourly cron independently triggers scheduler -> match local hour/day -> if due dispatch Core QA CI using GITHUB_TOKEN -> same cloud results path.
+
+Core mode executes TC-001–005; TC-006 is an intentional failure for diagnostic evidence validation, not ordinary core regression. Local Run Selected/Run All use current local code; cloud uses checked-in main. See [M6.3 acceptance](milestone-6-3-recurring-cloud-schedule.md) for limitations.

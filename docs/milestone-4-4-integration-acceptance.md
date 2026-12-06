@@ -52,22 +52,22 @@ If the branch already exists, `git switch feature/m4-4-integration-acceptance` a
 
 ## Final M4.4 UI acceptance checklist
 
-- [ ] M4.4 integration test (4 scenarios) PASS and all existing M4 regression tests PASS.
-- [ ] Test Library and Test Specification show TC-001–TC-006; demo notice appears only on TC-006 specification.
-- [ ] Select TC-001–TC-005: Run Selected produces five PASS and no Bug Drafts.
-- [ ] Select TC-006: test actually executes and fails on Status Reset (not infrastructure/port/grep error).
-- [ ] TC-006 Run History contains one correct M4.1 unexpected failure and one M4.2 Bug Draft with correct expected/actual/run ID; new Actual Result is human readable, free of ANSI color escapes and repetitive Call Log lines.
-- [ ] TC-006 Evidence screenshot/video/trace and HTML Report links work; WebM video plays in browser.
-- [ ] Edit TC-006 review (title, expected, actual, steps, triage, severity, priority, notes), save successfully, refresh/restart Portal and verify data persists.
-- [ ] Export TXT is disabled before first save or when unsaved edits exist; after saving it downloads correct content. Jira Integration remains disabled.
-- [ ] Repeat TC-006: a second failed Run and separate Bug Draft are recorded; first Run's review remains unchanged. This is **intentional** until future M8.1.
-- [ ] DIAG-001 expected failure still captures evidence but is explicitly excluded from Bug Drafts.
-- [ ] Run All produces 5 PASS / 1 expected controlled-demo FAIL; Run History and selected runs remain usable.
-- [ ] New and historical Runs can be expanded; old Runs without Bug Drafts are handled gracefully.
+- [x] M4.4 integration test (4 scenarios) PASS and all existing M4 regression tests PASS.
+- [x] Test Library and Test Specification show TC-001–TC-006; demo notice appears only on TC-006 specification.
+- [x] Select TC-001–TC-005: Run Selected produces five PASS and no Bug Drafts.
+- [x] Select TC-006: test actually executes and fails on Status Reset (not infrastructure/port/grep error).
+- [x] TC-006 Run History contains one correct M4.1 unexpected failure and one M4.2 Bug Draft with correct expected/actual/run ID; new Actual Result is human readable, free of ANSI color escapes and repetitive Call Log lines.
+- [x] TC-006 Evidence screenshot/video/trace and HTML Report links work; WebM video plays in browser.
+- [x] Edit TC-006 review (title, expected, actual, steps, triage, severity, priority, notes), save successfully, refresh/restart Portal and verify data persists.
+- [x] Export TXT is disabled before first save or when unsaved edits exist; after saving it downloads correct content. Jira Integration remains disabled.
+- [x] Repeat TC-006: a second failed Run and separate Bug Draft are recorded; first Run's review remains unchanged. This is **intentional** until future M8.1.
+- [x] DIAG-001 expected failure still captures evidence but is explicitly excluded from Bug Drafts.
+- [x] Run All produces 5 PASS / 1 expected controlled-demo FAIL; Run History and selected runs remain usable.
+- [x] New and historical Runs can be expanded; old Runs without Bug Drafts are handled gracefully.
 
 ## Completion gate
 
-M4.4 is **not accepted** until the owner reports passing integration tests and the final UI checklist. No changes are made to M5/M6/M7/M8 milestone scopes.
+**M4.4 ACCEPTED (owner-confirmed historical acceptance).** Original interactive checklist confirmed in message 354; subsequent Actual Result fix confirmed in message 357.
 
 ## Known design constraints
 
@@ -78,4 +78,10 @@ M4.4 is **not accepted** until the owner reports passing integration tests and t
 
 ## Baseline review — 2026-12-06
 
-The preceding checklist and branch instructions are historical. The owner confirmed the human-readable Actual Result fix in the original learning conversation (message 357), then requested the M4 summary and moved to M5 (messages 363–365). M5 final integration PR #7 retained the rebuilt M4 tree rather than reintroducing the abandoned implementation; see [M5 acceptance](milestone-5-final-integration.md). M6 UI final regression separately confirmed Run Selected, Run All, local history and Bug Draft & Human Review. Main CI #91 passed after M6 documentation merge. These are evidence of integration and primary-path regression, not a new item-by-item execution of the historical M4.4 checklist. Exact historical unchecked items remain unverified; no retroactive PASS is asserted. For current setup use main and the root README. Current future scope is governed by [roadmap](roadmap.md), not the historical M7/M8 labels above.
+The preceding checklist and branch instructions are historical. The owner confirmed the human-readable Actual Result fix in the original learning conversation (message 357), then requested the M4 summary and moved to M5 (messages 363–365). M5 final integration PR #7 retained the rebuilt M4 tree rather than reintroducing the abandoned implementation; see [M5 acceptance](milestone-5-final-integration.md). M6 UI final regression separately confirmed Run Selected, Run All, local history and Bug Draft & Human Review. Main CI #91 passed after M6 documentation merge. These are additional evidence of integration and primary-path regression. The original history separately establishes full owner acceptance (message 354), including the subsequent fix (message 357); no fresh rerun is asserted. For current setup use main and the root README. Current future scope is governed by [roadmap](roadmap.md), not the historical M7/M8 labels above.
+
+## Checklist reconciliation — 2026-12-06
+
+Original learning history messages 353–354: owner confirmed all 13 interactive acceptance checks; message 357 confirmed the subsequent human-readable Actual Result fix. The 12 document rows map to these confirmed checks. This is historical owner acceptance, not a fresh rerun.
+
+Checked = documented PASS (owner confirmation or successful required CI). Unchecked annotations distinguish partial, not verified, optional, CI-first (local repetition waived), superseded, or deferred checks. Historical checkout instructions are retained as historical records; current setup uses `main` and the root README. No new runtime tests were executed for this reconciliation.

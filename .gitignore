@@ -4,3 +4,4 @@ data/
 playwright-report/
 test-results/
 *.log
+ci-results/

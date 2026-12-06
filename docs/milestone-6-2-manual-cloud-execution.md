@@ -44,17 +44,17 @@ Revoking the corresponding fine-grained PAT on GitHub is a separate operation.
 
 ## Acceptance
 
-- [ ] Branch GitHub Actions Core QA CI PASS (static syntax, unit/integration, Playwright Core).
-- [ ] New `tests/ci-dispatch.test.cjs` PASS; tests use stubbed network responses and **do not dispatch an actual run**.
-- [ ] Existing M6.1 read-only credential remains valid and CI History displays prior runs.
-- [ ] Without a Dispatch token, clicking the Cloud Run button yields an actionable setup error and creates **no** run.
-- [ ] With the separate Dispatch PAT stored, clicking `Run Core Tests on GitHub` shows a confirmation dialog; **Cancel** creates no run.
-- [ ] Clicking Confirm returns a GitHub-accepted message (not a fabricated run ID); refreshing CI History reveals a **workflow_dispatch** run on **main**.
-- [ ] Rapid repeated click cannot start another request within 20 seconds. Test results/HTML artifacts are available after the new run finishes.
-- [ ] Token is absent from browser DevTools responses, requests and repository files.
-- [ ] Local Runs, Bug Drafts and Human Review unchanged.
+- [x] Branch GitHub Actions Core QA CI PASS (static syntax, unit/integration, Playwright Core).
+- [x] New `tests/ci-dispatch.test.cjs` PASS; tests use stubbed network responses and **do not dispatch an actual run**.
+- [x] Existing M6.1 read-only credential remains valid and CI History displays prior runs.
+- [ ] Without a Dispatch token, clicking the Cloud Run button yields an actionable setup error and creates **no** run. — **Not verified**
+- [ ] With the separate Dispatch PAT stored, clicking `Run Core Tests on GitHub` shows a confirmation dialog; **Cancel** creates no run. — **Partial: confirmation flow accepted; Cancel/no-run not separately verified**
+- [x] Clicking Confirm returns a GitHub-accepted message (not a fabricated run ID); refreshing CI History reveals a **workflow_dispatch** run on **main**.
+- [ ] Rapid repeated click cannot start another request within 20 seconds. Test results/HTML artifacts are available after the new run finishes. — **Partial: resulting CI and artifacts confirmed; rapid-click cooldown not separately verified**
+- [ ] Token is absent from browser DevTools responses, requests and repository files. — **Not verified: no separate DevTools/repository secret audit**
+- [x] Local Runs, Bug Drafts and Human Review unchanged.
 
-**Implementation status: COMMITTED ON FEATURE BRANCH; pending real GitHub dispatch and Windows UI acceptance.**
+**Final status: CLOSED / ACCEPTED — PR #9 merged; primary path confirmed.**
 
 ## Owner acceptance record — 2026-12-03
 
@@ -62,6 +62,12 @@ The project owner confirmed **M6.2 UI and manual cloud execution acceptance succ
 
 The branch Core QA CI run [#64](https://github.com/DorisYe/ai-quality-engineering-platform/actions/runs/47202997367) was independently checked and completed **SUCCESS** (branch SHA `1a9e45ae0e30caa659bc21928a074e1d75cdf931`). The final documentation update will generate another CI run.
 
-**M6.2 acceptance: owner-confirmed primary path PASS.** Negative edge-case UI exercises not separately demonstrated remain recorded in the checklist and are not claimed as individually tested. This milestone is ready for PR review and merge once the final branch CI passes.
+**M6.2 acceptance: owner-confirmed primary path PASS.** Negative edge-case UI exercises not separately demonstrated remain recorded in the checklist and are not claimed as individually tested. PR #9 merged after push CI #67 and PR CI #68 passed.
 
 The key conceptual question about **Local vs Cloud execution, test coverage, main vs working-tree code, and Quality Gates** has been recorded in `docs/milestone-6-questions.md` for the final M6 review.
+
+## Checklist reconciliation — 2026-12-06
+
+Original history messages 523–528 and 530: owner confirmed M6.2 acceptance; CI #64, #67 and #68 passed; subsequent M6.3 and PR #12 regression confirmed local and cloud primary paths. Negative edge cases remain distinct.
+
+Checked = documented PASS (owner confirmation or successful required CI). Unchecked annotations distinguish partial, not verified, optional, CI-first (local repetition waived), superseded, or deferred checks. Historical checkout instructions are retained as historical records; current setup uses `main` and the root README. No new runtime tests were executed for this reconciliation.

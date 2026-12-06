@@ -41,3 +41,7 @@ Integrate automated tests into GitHub Actions to enable reliable CI-based test e
 - **M9 — Bug Management & Jira Integration** (former M8).
 
 **Final status: CLOSED / ACCEPTED — PR #7 merged and post-merge `main` Core QA CI confirmed green by owner.**
+
+## Current handoff — 2026-12-06
+
+M6 has since been functionally completed with known scheduling limitations; one-time scheduling is deferred to M10.1. The earlier future numbering above is historical; [current roadmap](roadmap.md) supersedes it. PR #5 was an earlier alternative M5 implementation, superseded by PR #7; do not merge that older tree.

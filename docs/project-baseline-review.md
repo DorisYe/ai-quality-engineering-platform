@@ -7,7 +7,7 @@ Scope: review existing milestone documentation, GitHub PR/branch history and cur
 | M1 | Owner-reported manual acceptance 3/3 |
 | M2 | Owner-reported 5/5 and three repetitions 15/15 |
 | M3 | Owner-confirmed local Portal acceptance; diagnostic failure intentional |
-| M4 | Rebuilt failure-to-draft-to-human-review flow integrated through PR #7; primary paths regressed in M6; original M4.4 individual checklist not fully reconfirmed |
+| M4 | Rebuilt failure-to-draft-to-human-review flow integrated through PR #7; primary paths regressed in M6; original history messages 353–354 confirm all 13 M4.4 checks, and message 357 confirms subsequent Actual Result fix |
 | M5 | PR #7 merged, owner acceptance and CI documented |
 | M6 | PRs #8–16 merged; UI 30/30; manual cloud dispatch confirmed; automatic end-to-end scheduled dispatch not validated and explicitly deferred |
 
@@ -21,3 +21,7 @@ Scope: review existing milestone documentation, GitHub PR/branch history and cur
 - No new runtime code, branch protection policy, or credentials modified. No production-readiness claim. Full browser regression and automatic scheduling reliability remain outside this review.
 
 Next: M-Extra, with scope and acceptance criteria to be agreed before development.
+
+## Acceptance checklist reconciliation
+
+Original conversation evidence recovered for M4.4 corrects the earlier uncertainty about historical owner acceptance. All 13 original interactive checks were confirmed; 12 corresponding document rows now checked. M1–M3 acceptance records use tables or prose, not unchecked Markdown tasks. M5.1/M5.3 and M6.1–M6.3 checklist annotations reconcile historical evidence without claiming a fresh full regression. M6 automatic scheduling remains deferred.

@@ -28,3 +28,7 @@ The former M5.4 planning document on its isolated branch remains historical plan
 - **M9 — Bug Management & Jira Integration** (formerly M8).
 
 **Status: M5 CLOSED / ACCEPTED. Next: M6 — QA Portal Test Execution & Scheduling.**
+
+## Current roadmap supersession — 2026-12-06
+
+The earlier future milestone numbering above is historical. M-Extra comes next; M7 Release Quality Dashboard, M8 Bug Management & Jira Integration, M9 QA Portal Automated Testing, M10 Framework Enhancements. One-time scheduling moved to M10.1. See [current roadmap](roadmap.md). M5 acceptance remains unchanged.

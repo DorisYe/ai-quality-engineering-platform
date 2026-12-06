@@ -75,3 +75,7 @@ M4.4 is **not accepted** until the owner reports passing integration tests and t
 - Run-level evidence is not guaranteed to belong to a specific test.
 - Distinct runs do not share deduplication state; no Jira defect is created.
 - Review persistence uses `reviews.json` separately from immutable generated `run.json` drafts.
+
+## Baseline review — 2026-12-06
+
+The preceding checklist and branch instructions are historical. The owner confirmed the human-readable Actual Result fix in the original learning conversation (message 357), then requested the M4 summary and moved to M5 (messages 363–365). M5 final integration PR #7 retained the rebuilt M4 tree rather than reintroducing the abandoned implementation; see [M5 acceptance](milestone-5-final-integration.md). M6 UI final regression separately confirmed Run Selected, Run All, local history and Bug Draft & Human Review. Main CI #91 passed after M6 documentation merge. These are evidence of integration and primary-path regression, not a new item-by-item execution of the historical M4.4 checklist. Exact historical unchecked items remain unverified; no retroactive PASS is asserted. For current setup use main and the root README. Current future scope is governed by [roadmap](roadmap.md), not the historical M7/M8 labels above.

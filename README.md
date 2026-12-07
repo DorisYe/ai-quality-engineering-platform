@@ -17,7 +17,7 @@ Use Node.js 22 (CI baseline), Git and a local clone of this repository.
 ```powershell
 git switch main
 git pull origin main
-npm.cmd install
+npm.cmd ci
 npx.cmd playwright install chromium
 npm.cmd run portal
 ```
@@ -32,7 +32,7 @@ npm.cmd run test:unit-integration
 npm.cmd run test:core
 ```
 
-Core TC-001–005 should pass; TC-006 is a deliberately failing product-defect demonstration, excluded from standard core CI. Cloud integration requires credential setup as described in the M6 documents; never commit tokens.
+Core TC-001–005 should pass; TC-006 is a deliberately failing product-defect demonstration, excluded from standard core CI. The default `npm test` intentionally includes TC-006 and therefore returns a failing exit code; use `npm run test:core` for the clean regression suite. Cloud integration requires credential setup as described in the M6 documents; never commit tokens.
 
 ## Milestones and documentation
 
@@ -49,6 +49,6 @@ Core TC-001–005 should pass; TC-006 is a deliberately failing product-defect d
 
 ## Current boundaries
 
-Single-user local Portal, one recurring schedule per repository, no production-grade multi-user access, no Jira integration or release dashboard yet. Automatic scheduled end-to-end dispatch was not validated; GitHub cron is best-effort, with no catch-up or persistent deduplication. The acceptance schedule is disabled. CI artifacts are retained for seven days. CI uses npm install because no verified lockfile is committed; reproducible dependency installation remains a future improvement. Passing CI does not imply every manual scenario has been retested or branch protection is enforced.
+Single-user local Portal, one recurring schedule per repository, no production-grade multi-user access, no Jira integration or release dashboard yet. Automatic scheduled end-to-end dispatch was not validated; GitHub cron is best-effort, with no catch-up or persistent deduplication. The acceptance schedule is disabled. CI artifacts are retained for seven days. Dependencies are locked in `package-lock.json`; local setup and CI use `npm ci`. Passing CI does not imply every manual scenario has been retested or branch protection is enforced.
 
 Next: M-Extra — Test Suite Expansion & Automation Framework Optimization. This is a learning platform, not a production-ready enterprise service.

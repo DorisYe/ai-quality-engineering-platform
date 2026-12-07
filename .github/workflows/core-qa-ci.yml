@@ -4,13 +4,6 @@ on:
   push:
     branches:
       - main
-      - feature/m5-1-github-actions
-      - feature/m5-2-ci-artifacts
-      - feature/m5-3-quality-gates
-      - feature/m5-final-integration
-      - feature/m6-1-ci-test-results
-      - feature/m6-2-manual-ci-execution
-      - feature/m6-3-recurring-cloud-schedule
   pull_request:
   workflow_dispatch:
     inputs:
@@ -45,10 +38,9 @@ jobs:
         with:
           node-version: '22'
 
-      # package-lock.json is not yet committed on the current project branch.
-      # npm ci can replace npm install once a verified lockfile is checked in.
+      # Install the exact dependency tree recorded in package-lock.json.
       - name: Install Node.js dependencies
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
 
       - name: Static syntax checks (Backend + QA Portal)
         run: npm run check:static

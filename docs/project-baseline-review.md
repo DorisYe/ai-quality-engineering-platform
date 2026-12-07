@@ -25,3 +25,7 @@ Next: M-Extra, with scope and acceptance criteria to be agreed before developmen
 ## Acceptance checklist reconciliation
 
 Original conversation evidence recovered for M4.4 corrects the earlier uncertainty about historical owner acceptance. All 13 original interactive checks were confirmed; 12 corresponding document rows now checked. M1–M3 acceptance records use tables or prose, not unchecked Markdown tasks. M5.1/M5.3 and M6.1–M6.3 checklist annotations reconcile historical evidence without claiming a fresh full regression. M6 automatic scheduling remains deferred.
+
+## Pre-pause technical cleanup
+
+The owner confirmed clean Windows `npm ci` installation (72 packages), and `npm audit` reported zero known vulnerabilities after updating the transitive body-parser dependency from 1.20.8 to 1.20.9, with Express unchanged at 4.22.3. The verified lockfile was committed in 69797e1. CI and README now use `npm ci`; generated `ci-results/` is ignored; seven obsolete feature-branch push triggers were removed while main push, pull request and workflow_dispatch remain. The default `npm test`, controlled defect TC-006, and all runtime code remain unchanged by explicit owner decision. Test-suite organization is deferred to M-Extra. Local installation and audit results are owner-reported; CI validation is required before merge. Zero reported vulnerabilities is not a guarantee of security.
